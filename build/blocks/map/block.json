@@ -86,6 +86,7 @@
   },
   "supports": {
     "html": false,
+    "multiple": false,
     "anchor": true,
     "align": [
       "wide",

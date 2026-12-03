@@ -68,4 +68,14 @@ interface Data_Source {
 	 * @return array|null
 	 */
 	public function get_location( int|string $id ): ?array;
+
+	/**
+	 * Find a searched place in the source's own data, so searches work without a geocoder.
+	 *
+	 * @param string $query Search text.
+	 * @param array  $args  Query args (post_types).
+	 *
+	 * @return array|null { lat, lng, bounds: float[] (s,w,n,e), label } or null when nothing matches.
+	 */
+	public function find_place( string $query, array $args = [] ): ?array;
 }

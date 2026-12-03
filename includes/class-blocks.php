@@ -15,7 +15,7 @@ class Blocks {
 	/**
 	 * Block folder names under build/blocks.
 	 */
-	const BLOCKS = [ 'map', 'map-canvas', 'map-search', 'map-filters', 'map-results' ];
+	const BLOCKS = [ 'map', 'map-canvas', 'map-search', 'map-filters', 'map-results', 'map-results-count' ];
 
 	/**
 	 * Constructor.

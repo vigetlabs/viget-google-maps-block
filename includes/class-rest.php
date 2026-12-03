@@ -131,16 +131,12 @@ class REST {
 				'methods'             => 'GET',
 				'callback'            => [ $this, 'geocode' ],
 				'permission_callback' => '__return_true',
-				'args'                => [
+				'args'                => $shared + [
 					'query'   => [
 						'type'     => 'string',
 						'required' => true,
 					],
 					'country' => [
-						'type'    => 'string',
-						'default' => '',
-					],
-					'lang'    => [
 						'type'    => 'string',
 						'default' => '',
 					],
@@ -314,14 +310,45 @@ class REST {
 		}
 
 		$country = strtoupper( substr( sanitize_key( (string) $request['country'] ), 0, 2 ) );
-		$cache   = 'vgtgmb_search_' . md5( strtolower( $query ) . '|' . $country );
+		$args    = self::query_args( $request );
+		$cache   = 'vgtgmb_search_' . md5( (string) wp_json_encode( [ strtolower( $query ), $country, $args['post_types'], Index::cache_version() ] ) );
 		$result  = get_transient( $cache );
 
 		if ( ! \is_array( $result ) ) {
-			if ( ! $this->within_rate_limit() ) {
-				return new \WP_Error( 'vgtgmb_rate_limited', __( 'Too many searches. Wait a minute and try again.', 'viget-google-maps-block' ), [ 'status' => 429 ] );
+			$result = $this->find_place( $query, $country, $args );
+
+			// A fallback from an error or rate limit isn't cached, so the next visitor gets a real lookup.
+			if ( empty( $result['fallback'] ) ) {
+				set_transient( $cache, $result, 'text' === $result['type'] ? HOUR_IN_SECONDS : 30 * DAY_IN_SECONDS );
 			}
 
+			unset( $result['fallback'] );
+		}
+
+		$response = new \WP_REST_Response( $result );
+		$response->header( 'Cache-Control', 'public, max-age=' . ( 'text' === $result['type'] ? 300 : HOUR_IN_SECONDS ) );
+
+		return $response;
+	}
+
+	/**
+	 * Resolve a search: the site's own locations first, then the geocoder, then a keyword search.
+	 * Provider problems are logged and never shown to visitors.
+	 *
+	 * @param string $query   Search text.
+	 * @param string $country Country code.
+	 * @param array  $args    Query args.
+	 *
+	 * @return array { type: place|text, lat?, lng?, bounds?, label, fallback? }
+	 */
+	private function find_place( string $query, string $country, array $args ): array {
+		$local = vgtgmb()->sources->get( $args['source'] ?? '' )->find_place( $query, $args );
+
+		if ( $local ) {
+			return [ 'type' => 'place' ] + $local;
+		}
+
+		if ( $this->within_rate_limit() ) {
 			$result = vgtgmb()->geocoder->geocode(
 				$query,
 				[
@@ -331,28 +358,33 @@ class REST {
 				]
 			);
 
-			if ( is_wp_error( $result ) ) {
-				if ( 'not_found' === $result->get_error_code() ) {
-					return new \WP_Error( 'vgtgmb_not_found', $result->get_error_message(), [ 'status' => 404 ] );
-				}
-
-				return new \WP_Error( 'vgtgmb_unavailable', __( 'Search isn’t available right now. Try again later.', 'viget-google-maps-block' ), [ 'status' => 503 ] );
+			if ( ! is_wp_error( $result ) ) {
+				return [
+					'type'   => 'place',
+					'lat'    => $result['lat'],
+					'lng'    => $result['lng'],
+					'bounds' => $result['bounds'] ?? null,
+					'label'  => $result['label'] ?? $query,
+				];
 			}
 
-			$result = [
-				'lat'    => $result['lat'],
-				'lng'    => $result['lng'],
-				'bounds' => $result['bounds'] ?? null,
-				'label'  => $result['label'] ?? $query,
-			];
+			if ( 'not_found' === $result->get_error_code() ) {
+				return [
+					'type'  => 'text',
+					'label' => $query,
+				];
+			}
 
-			set_transient( $cache, $result, 30 * DAY_IN_SECONDS );
+			Log::add( 'search_error', $result->get_error_message(), [ 'code' => $result->get_error_code() ] );
+		} else {
+			Log::add( 'search_error', __( 'Visitor search rate limit reached.', 'viget-google-maps-block' ), [ 'code' => 'rate_limited' ] );
 		}
 
-		$response = new \WP_REST_Response( $result );
-		$response->header( 'Cache-Control', 'public, max-age=' . DAY_IN_SECONDS );
-
-		return $response;
+		return [
+			'type'     => 'text',
+			'label'    => $query,
+			'fallback' => true,
+		];
 	}
 
 	/**

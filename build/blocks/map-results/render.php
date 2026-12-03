@@ -10,9 +10,7 @@
 
 use Viget\GoogleMapsBlock\Blocks;
 use Viget\GoogleMapsBlock\FacetWP;
-use Viget\GoogleMapsBlock\Geometry;
 use Viget\GoogleMapsBlock\Map;
-use Viget\GoogleMapsBlock\URL_State;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,13 +23,8 @@ if ( $vgtgmb_map['useFacetWP'] ) {
 	$vgtgmb_html   = FacetWP::render_results( $vgtgmb_map, $vgtgmb_heading );
 	$vgtgmb_status = '';
 } else {
-	$vgtgmb_state   = URL_State::from_request();
-	$vgtgmb_results = Map::get_results(
-		Map::get_query_args( $vgtgmb_map ) + [
-			'page'   => 1,
-			'bounds' => Geometry::parse_bounds( $vgtgmb_state['bounds'] ),
-			'origin' => Geometry::parse_point( $vgtgmb_state['origin'] ),
-		],
+	$vgtgmb_results = Map::initial_results(
+		$vgtgmb_map,
 		[
 			'heading'  => $vgtgmb_heading,
 			'features' => $vgtgmb_map['features'],

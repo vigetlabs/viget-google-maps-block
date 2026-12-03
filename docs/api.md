@@ -40,7 +40,7 @@ Statuses: `pending`, `geocoded`, `manual`, `area` (city/state boundary), `failed
 
 Street addresses go to Google, then Nominatim if Google is unavailable. City and state boundaries always come from OpenStreetMap Nominatim, because Google's terms don't allow point-in-polygon use of its data.
 
-Google coordinates expire after 30 days (`vgtgmb_geocode_ttl`) and a daily job refreshes them. Place IDs and manual coordinates never expire.
+Google coordinates expire 30 days after they're fetched (setting, or `vgtgmb_geocode_ttl`) and a daily job refreshes them. Google's [Maps Platform service terms](https://cloud.google.com/maps-platform/terms/maps-service-terms) allow caching latitude/longitude for up to 30 consecutive days; place IDs can be kept indefinitely. A longer TTL, or `0` (never refresh), is outside those terms. Manual coordinates and OpenStreetMap boundaries never expire.
 
 Saves of up to three locations by a logged-in user are geocoded during the request. Everything else (imports, cron, WP-CLI, bulk edits) is queued and processed in the background in batches.
 
@@ -171,8 +171,9 @@ Keep the `data-vgtgmb-*` attributes. The script uses them.
 | `viget-maps/map-search` | Label, placeholder, button text |
 | `viget-maps/map-filters` | Selects for the map's filter taxonomies |
 | `viget-maps/map-results` | Results list, heading level |
+| `viget-maps/map-results-count` | Count text for no, one and several results. Tokens: `{start}`, `{end}`, `{total}`, `{points}`, `{areas}`, `{page}`, `{pages}` |
 
-Children only work inside `viget-maps/map` and read its settings through block context.
+Children only work inside `viget-maps/map` and read its settings through block context. One map per page.
 
 ## REST API
 
@@ -181,8 +182,12 @@ Namespace `vgtgmb/v1`. All routes are public and read-only.
 | Route | Params | Returns |
 | --- | --- | --- |
 | `GET /markers` | `source`, `post_types`, `tax`, `lang`, `v` | `{ pins, markers }`. Each marker is `[ id, lat, lng, title, pinIndex, terms ]`. Cached a day when `v` matches the cache version |
-| `GET /results` | `source`, `post_types`, `tax`, `filters`, `search`, `bounds` (`s,w,n,e`), `origin` (`lat,lng`), `ids`, `page`, `per_page`, `heading`, `features`, `units`, `lang` | `{ html, total, points, areas, page, pages, ids, status }` |
-| `GET /geocode` | `query`, `country` | `{ lat, lng, bounds, label }`. Rate limited per visitor |
+| `GET /results` | `source`, `post_types`, `tax`, `filters`, `search`, `bounds` (`s,w,n,e`), `origin` (`lat,lng`), `ids`, `page`, `per_page`, `heading`, `features`, `units`, `lang` | `{ html, total, points, areas, page, pages, per_page, ids, status }` |
+| `GET /geocode` | `query`, `country`, `source`, `post_types`, `lang` | `{ type: "place", lat, lng, bounds, label }` or `{ type: "text", label }`. Always 200 |
+
+### Search
+
+`/geocode` matches the map's own locations first (region code or name, postal code, "City, Region", or a city in one region) through the source's `find_place()`. Then it asks the geocoders, within the visitor budget. Anything else, including a geocoder error or a hit rate limit, returns `type: "text"` and the map filters results by text. Errors are logged, never shown to visitors.
 
 Post types outside the map post types are ignored.
 

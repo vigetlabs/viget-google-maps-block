@@ -121,11 +121,13 @@ class LocationMap {
 		this.filtersForm = root.querySelector( '[data-vgtgmb-filters]' );
 		this.resultsWrapper = root.querySelector( '.vgtgmb-results' );
 		this.status = root.querySelector( '[data-vgtgmb-status]' );
+		this.counts = root.querySelectorAll( '[data-vgtgmb-count]' );
 
 		this.state = {
 			bounds: null,
 			origin: null,
 			originLabel: '',
+			text: '',
 			filters: {},
 			page: 1,
 		};
@@ -184,16 +186,20 @@ class LocationMap {
 			this.state.bounds = bounds;
 		}
 
+		const label = params.get( 'map_search' ) || '';
+
 		if ( origin.length === 2 && origin.every( Number.isFinite ) ) {
 			this.state.origin = origin;
-			this.state.originLabel = params.get( 'map_search' ) || '';
+			this.state.originLabel = label;
+		} else {
+			this.state.text = label;
+		}
 
-			const input = this.searchForm?.querySelector( 'input' );
+		const input = this.searchForm?.querySelector( 'input' );
 
-			if ( input && this.state.originLabel ) {
-				input.value = this.state.originLabel;
-				this.toggleClear( true );
-			}
+		if ( input && label ) {
+			input.value = label;
+			this.toggleClear( true );
 		}
 	}
 
@@ -210,7 +216,10 @@ class LocationMap {
 
 		set( 'map_bounds', this.state.bounds?.map( round ).join( ',' ) );
 		set( 'map_near', this.state.origin?.map( round ).join( ',' ) );
-		set( 'map_search', this.state.origin ? this.state.originLabel : '' );
+		set(
+			'map_search',
+			this.state.origin ? this.state.originLabel : this.state.text
+		);
 
 		window.history.replaceState( window.history.state, '', url );
 	}
@@ -539,6 +548,27 @@ class LocationMap {
 		this.map.fitBounds( bounds, 48 );
 	}
 
+	/**
+	 * Fit the map to keyword search matches without letting that move re-filter the list.
+	 *
+	 * @param {number[]} ids Location IDs.
+	 */
+	fitIds( ids ) {
+		if ( ! this.map ) {
+			return;
+		}
+
+		const wanted = new Set( ids );
+		const items = this.markerData.filter( ( item ) =>
+			wanted.has( item.id )
+		);
+
+		if ( items.length ) {
+			this.ignoreNextIdle = this.features.list_follows_map;
+			this.fitItems( items );
+		}
+	}
+
 	fitNearest() {
 		const origin = this.state.origin;
 		const items = this.markerData
@@ -669,48 +699,65 @@ class LocationMap {
 		this.searchController = new window.AbortController();
 
 		const token = ++this.originToken;
+		let result = this.searchCache.get( query.toLowerCase() );
 
 		try {
-			let result = this.searchCache.get( query.toLowerCase() );
-
 			if ( ! result ) {
 				const url = new URL( this.config.endpoints.geocode );
+
+				[ 'source', 'post_types', 'lang' ].forEach( ( key ) => {
+					if ( this.config.query[ key ] ) {
+						url.searchParams.set( key, this.config.query[ key ] );
+					}
+				} );
 				url.searchParams.set( 'query', query );
-				url.searchParams.set( 'lang', this.config.language );
 
 				const response = await window.fetch( url, {
 					signal: this.searchController.signal,
 				} );
 
-				if ( token !== this.originToken ) {
-					return;
-				}
-
 				if ( ! response.ok ) {
-					const messages = {
-						404: this.strings.searchNotFound,
-						429: this.strings.searchLimit,
-					};
-					this.setSearchError(
-						messages[ response.status ] || this.strings.searchError
-					);
-					return;
+					throw new Error( response.statusText );
 				}
 
 				result = await response.json();
 				this.searchCache.set( query.toLowerCase(), result );
 			}
-
-			if ( token !== this.originToken ) {
+		} catch ( error ) {
+			if ( error.name === 'AbortError' ) {
 				return;
 			}
 
-			this.setOrigin( [ result.lat, result.lng ], query );
-		} catch ( error ) {
-			if ( error.name !== 'AbortError' ) {
-				this.setSearchError( this.strings.searchError );
-			}
+			// Never show a geocoding problem; search the locations by keyword instead.
+			result = { type: 'text' };
 		}
+
+		if ( token !== this.originToken ) {
+			return;
+		}
+
+		if ( result.type === 'text' ) {
+			this.setText( query );
+			return;
+		}
+
+		this.setOrigin( [ result.lat, result.lng ], query );
+	}
+
+	setText( text ) {
+		this.state.origin = null;
+		this.state.originLabel = '';
+		this.state.text = text;
+		this.state.bounds = null;
+		this.state.page = 1;
+		this.toggleClear( true );
+
+		if ( this.originMarker ) {
+			this.originMarker.map = null;
+			this.originMarker = null;
+		}
+
+		this.refresh( { fitResults: true } );
 	}
 
 	locate() {
@@ -756,6 +803,7 @@ class LocationMap {
 	setOrigin( origin, label ) {
 		this.state.origin = origin;
 		this.state.originLabel = label;
+		this.state.text = '';
 		this.state.page = 1;
 		this.toggleClear( true );
 
@@ -806,6 +854,7 @@ class LocationMap {
 		this.toggleClear( false );
 		this.state.origin = null;
 		this.state.originLabel = '';
+		this.state.text = '';
 		this.state.page = 1;
 
 		if ( this.originMarker ) {
@@ -913,7 +962,7 @@ class LocationMap {
 		}
 	}
 
-	async refresh( { focusList = false } = {} ) {
+	async refresh( { focusList = false, fitResults = false } = {} ) {
 		this.writeUrlState();
 
 		if ( this.config.facetwp ) {
@@ -953,6 +1002,7 @@ class LocationMap {
 				: '',
 			bounds: this.state.bounds?.join( ',' ) || '',
 			origin: this.state.origin?.join( ',' ) || '',
+			search: this.state.text,
 			page: this.state.page,
 			heading: this.resultsWrapper?.dataset.vgtgmbHeading || 'h3',
 			units: this.config.units,
@@ -983,9 +1033,14 @@ class LocationMap {
 			results.innerHTML = data.html;
 			this.afterRender( results );
 			this.announce( data.status );
+			this.updateCount( data );
 
 			if ( focusList ) {
 				this.focusResults();
+			}
+
+			if ( fitResults ) {
+				this.fitIds( data.ids );
 			}
 
 			this.dispatch( 'update', {
@@ -1040,6 +1095,48 @@ class LocationMap {
 		target.scrollIntoView( {
 			block: 'start',
 			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+		} );
+	}
+
+	/**
+	 * Fill each count block's template, like Map::count_text().
+	 *
+	 * @param {Object} data Results response: total, points, areas, page, pages, per_page.
+	 */
+	updateCount( data ) {
+		const number = new Intl.NumberFormat( this.config.language );
+		const total = Number( data.total ) || 0;
+		const perPage = Math.max( 1, Number( data.per_page ) || 10 );
+		const page = Math.max( 1, Number( data.page ) || 1 );
+		const tokens = {
+			start: total ? ( page - 1 ) * perPage + 1 : 0,
+			end: Math.min( total, page * perPage ),
+			total,
+			points: Number( data.points ) || 0,
+			areas: Number( data.areas ) || 0,
+			page,
+			pages: Math.max( 1, Number( data.pages ) || 1 ),
+		};
+		let key = 'many';
+
+		if ( total < 2 ) {
+			key = total ? 'one' : 'zero';
+		}
+
+		this.counts.forEach( ( element ) => {
+			let templates;
+
+			try {
+				templates = JSON.parse( element.dataset.vgtgmbCount );
+			} catch {
+				return;
+			}
+
+			element.textContent = ( templates[ key ] || '' ).replace(
+				/\{(\w+)\}/g,
+				( match, token ) =>
+					token in tokens ? number.format( tokens[ token ] ) : match
+			);
 		} );
 	}
 
@@ -1208,6 +1305,19 @@ class LocationMap {
 				this.updateMarkers();
 			}
 
+			const pager = window.FWP?.settings?.pager || {};
+			const total = Number( pager.total_rows ?? settings?.total ) || 0;
+			const points = settings?.ids?.length || 0;
+
+			this.updateCount( {
+				total,
+				points,
+				areas: Math.max( 0, total - points ),
+				page: pager.page,
+				pages: pager.total_pages,
+				per_page: pager.per_page,
+			} );
+
 			this.dispatch( 'update', {
 				ids: settings?.ids || [],
 				total: settings?.total || 0,
@@ -1228,6 +1338,7 @@ class LocationMap {
 		FWP.extras[ this.config.facetwp.facet ] = {
 			bounds: this.state.bounds?.join( ',' ) || '',
 			origin: this.state.origin?.join( ',' ) || '',
+			search: this.state.text,
 		};
 		FWP.soft_refresh = true;
 		FWP.refresh();

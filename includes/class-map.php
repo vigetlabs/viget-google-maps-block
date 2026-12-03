@@ -18,6 +18,13 @@ class Map {
 	const MAX_PER_PAGE = 100;
 
 	/**
+	 * Source results per request, so the results and count blocks share one query.
+	 *
+	 * @var array
+	 */
+	private static array $results = [];
+
+	/**
 	 * Default block attributes for the parent Map block.
 	 *
 	 * @return array
@@ -209,9 +216,6 @@ class Map {
 			'locationDenied' => __( 'Location access was denied. Search by city, address or postal code instead.', 'viget-google-maps-block' ),
 			'locationFailed' => __( 'Your location couldn’t be found. Search by city, address or postal code instead.', 'viget-google-maps-block' ),
 			'searchEmpty'    => __( 'Enter a city, address or postal code.', 'viget-google-maps-block' ),
-			'searchNotFound' => __( 'We couldn’t find that place. Check the spelling or try a postal code.', 'viget-google-maps-block' ),
-			'searchError'    => __( 'Search isn’t available right now. Please try again.', 'viget-google-maps-block' ),
-			'searchLimit'    => __( 'Too many searches. Wait a minute and try again.', 'viget-google-maps-block' ),
 			'loading'        => __( 'Loading locations…', 'viget-google-maps-block' ),
 			'loadError'      => __( 'Locations couldn’t be loaded. Please refresh the page.', 'viget-google-maps-block' ),
 			'mapUnavailable' => __( 'The map couldn’t be loaded. All locations are listed below.', 'viget-google-maps-block' ),
@@ -346,7 +350,8 @@ class Map {
 	 */
 	public static function get_results( array $args, array $extra = [] ): array {
 		$source    = vgtgmb()->sources->get( $args['source'] ?? '' );
-		$result    = $source->get_results( $args );
+		$key       = md5( (string) wp_json_encode( [ $args, Index::cache_version() ] ) );
+		$result    = self::$results[ $key ] ??= $source->get_results( $args );
 		$per_page  = max( 1, (int) ( $args['per_page'] ?? 10 ) );
 		$page      = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$locations = [];
@@ -378,15 +383,91 @@ class Map {
 		);
 
 		return [
-			'html'   => vgtgmb()->templates->get_html( 'results', $template_args ),
-			'total'  => $result['total'],
-			'points' => $result['points'],
-			'areas'  => $result['areas'],
-			'page'   => $page,
-			'pages'  => $template_args['pages'],
-			'ids'    => $result['ids'],
-			'status' => self::status_text( $result['total'], $template_args['has_query'] ),
+			'html'     => vgtgmb()->templates->get_html( 'results', $template_args ),
+			'total'    => $result['total'],
+			'points'   => $result['points'],
+			'areas'    => $result['areas'],
+			'page'     => $page,
+			'pages'    => $template_args['pages'],
+			'per_page' => $per_page,
+			'ids'      => $result['ids'],
+			'status'   => self::status_text( $result['total'], $template_args['has_query'] ),
 		];
+	}
+
+	/**
+	 * First page of results for a block render, from the URL state.
+	 *
+	 * @param array $attributes Normalized map attributes.
+	 * @param array $extra      Template args.
+	 *
+	 * @return array
+	 */
+	public static function initial_results( array $attributes, array $extra = [] ): array {
+		$state = URL_State::from_request();
+
+		return self::get_results(
+			self::get_query_args( $attributes ) + [
+				'page'   => 1,
+				'bounds' => Geometry::parse_bounds( $state['bounds'] ),
+				'origin' => Geometry::parse_point( $state['origin'] ),
+				'search' => $state['origin'] ? '' : $state['search'],
+			],
+			$extra
+		);
+	}
+
+	/**
+	 * Count block templates, with translated defaults for blank ones.
+	 *
+	 * @param array $attributes Block attributes.
+	 *
+	 * @return array{zero: string, one: string, many: string}
+	 */
+	public static function count_templates( array $attributes ): array {
+		$defaults = [
+			'zero' => __( 'No locations found', 'viget-google-maps-block' ),
+			'one'  => __( 'Showing 1 location', 'viget-google-maps-block' ),
+			'many' => __( 'Showing {start}–{end} of {total} locations', 'viget-google-maps-block' ),
+		];
+
+		foreach ( $defaults as $key => $default ) {
+			$value            = trim( (string) ( $attributes[ $key ] ?? '' ) );
+			$defaults[ $key ] = '' === $value ? $default : $value;
+		}
+
+		return $defaults;
+	}
+
+	/**
+	 * Fill a count template from a results response.
+	 *
+	 * @param array $templates From count_templates().
+	 * @param array $results   From get_results().
+	 *
+	 * @return string
+	 */
+	public static function count_text( array $templates, array $results ): string {
+		$total    = (int) ( $results['total'] ?? 0 );
+		$per_page = max( 1, (int) ( $results['per_page'] ?? 10 ) );
+		$page     = max( 1, (int) ( $results['page'] ?? 1 ) );
+		$tokens   = [
+			'start'  => $total ? ( $page - 1 ) * $per_page + 1 : 0,
+			'end'    => min( $total, $page * $per_page ),
+			'total'  => $total,
+			'points' => (int) ( $results['points'] ?? 0 ),
+			'areas'  => (int) ( $results['areas'] ?? 0 ),
+			'page'   => $page,
+			'pages'  => max( 1, (int) ( $results['pages'] ?? 1 ) ),
+		];
+		$template = $templates[ 0 === $total ? 'zero' : ( 1 === $total ? 'one' : 'many' ) ];
+		$replace  = [];
+
+		foreach ( $tokens as $token => $value ) {
+			$replace[ '{' . $token . '}' ] = number_format_i18n( $value );
+		}
+
+		return strtr( $template, $replace );
 	}
 
 	/**

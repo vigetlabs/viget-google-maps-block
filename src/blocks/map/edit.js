@@ -32,7 +32,10 @@ const TEMPLATE = [
 			[
 				'core/column',
 				{ width: '40%' },
-				[ [ 'viget-maps/map-results' ] ],
+				[
+					[ 'viget-maps/map-results-count' ],
+					[ 'viget-maps/map-results', { showCount: false } ],
+				],
 			],
 		],
 	],

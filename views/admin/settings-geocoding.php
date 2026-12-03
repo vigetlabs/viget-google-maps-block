@@ -23,7 +23,12 @@ $numbers = [
 	],
 	'geocode_ttl_days' => [
 		'label'       => __( 'Refresh coordinates after (days)', 'viget-google-maps-block' ),
-		'description' => __( 'Google’s terms allow caching coordinates for 30 days. 0 never refreshes. Manual coordinates are never refreshed.', 'viget-google-maps-block' ),
+		'description' => __( 'How long coordinates from Google are kept before they’re looked up again. 0 never refreshes. Manual coordinates and OpenStreetMap boundaries never expire.', 'viget-google-maps-block' ),
+		'note'        => sprintf(
+			/* translators: %s: link to the Google Maps Platform service terms. */
+			__( 'Google’s %s allow caching latitude/longitude for up to 30 consecutive days, after which it must be refreshed or deleted. Place IDs can be stored indefinitely. Longer than 30 days, or 0, is outside those terms.', 'viget-google-maps-block' ),
+			'<a href="https://cloud.google.com/maps-platform/terms/maps-service-terms" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Maps Platform service terms', 'viget-google-maps-block' ) . '</a>'
+		),
 	],
 ];
 ?>
@@ -34,6 +39,25 @@ $numbers = [
 			<td>
 				<input type="number" min="0" step="1" id="vgtgmb-<?php echo esc_attr( $key ); ?>" class="small-text" name="<?php echo esc_attr( $option ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[ $key ] ); ?>" aria-describedby="vgtgmb-<?php echo esc_attr( $key ); ?>-description">
 				<p class="description" id="vgtgmb-<?php echo esc_attr( $key ); ?>-description"><?php echo esc_html( $field['description'] ); ?></p>
+				<?php if ( ! empty( $field['note'] ) ) : ?>
+					<p class="description">
+						<?php if ( 'geocode_ttl_days' === $key && ( 0 === (int) $settings[ $key ] || (int) $settings[ $key ] > 30 ) ) : ?>
+							<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+						<?php endif; ?>
+						<?php
+						echo wp_kses(
+							$field['note'],
+							[
+								'a' => [
+									'href'   => [],
+									'target' => [],
+									'rel'    => [],
+								],
+							]
+						);
+						?>
+					</p>
+				<?php endif; ?>
 			</td>
 		</tr>
 	<?php endforeach; ?>

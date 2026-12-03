@@ -52,7 +52,7 @@ class FacetWP {
 	 *
 	 * @param object $renderer FacetWP renderer.
 	 *
-	 * @return array { bounds: float[]|null, origin: float[]|null }
+	 * @return array { bounds: float[]|null, origin: float[]|null, search: string }
 	 */
 	public static function get_map_params( $renderer ): array {
 		$extras = (array) ( $renderer->ajax_params['extras'][ self::FACET_NAME ] ?? [] );
@@ -64,6 +64,7 @@ class FacetWP {
 		return [
 			'bounds' => Geometry::parse_bounds( $extras['bounds'] ?? '' ),
 			'origin' => Geometry::parse_point( $extras['origin'] ?? '' ),
+			'search' => sanitize_text_field( (string) ( $extras['search'] ?? '' ) ),
 		];
 	}
 
@@ -95,6 +96,7 @@ class FacetWP {
 				'post__in'   => $ids,
 				'bounds'     => $params['bounds'],
 				'origin'     => $params['origin'],
+				'search'     => $params['origin'] ? '' : $params['search'],
 				'per_page'   => PHP_INT_MAX,
 			]
 		);

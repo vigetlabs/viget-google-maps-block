@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "viget-maps/map-results-count",
+  "version": "1.0.0",
+  "title": "Map Results Count",
+  "category": "widgets",
+  "icon": "editor-ol",
+  "description": "How many locations match, like “Showing 1–10 of 42 locations”.",
+  "ancestor": [
+    "viget-maps/map"
+  ],
+  "textdomain": "viget-google-maps-block",
+  "attributes": {
+    "zero": {
+      "type": "string",
+      "default": ""
+    },
+    "one": {
+      "type": "string",
+      "default": ""
+    },
+    "many": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "usesContext": [
+    "viget-maps/source",
+    "viget-maps/postTypes",
+    "viget-maps/taxQuery",
+    "viget-maps/filterTaxonomies",
+    "viget-maps/features",
+    "viget-maps/perPage",
+    "viget-maps/units",
+    "viget-maps/useFacetWP"
+  ],
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

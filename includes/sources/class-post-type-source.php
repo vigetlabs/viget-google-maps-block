@@ -10,6 +10,7 @@ namespace Viget\GoogleMapsBlock\Sources;
 use Viget\GoogleMapsBlock\Geometry;
 use Viget\GoogleMapsBlock\Index;
 use Viget\GoogleMapsBlock\Location;
+use Viget\GoogleMapsBlock\Location_Data;
 
 /**
  * Locations stored as posts, queried through the spatial index.
@@ -182,6 +183,139 @@ class Post_Type_Source implements Data_Source {
 		$location['permalink'] = is_post_type_viewable( $post->post_type ) ? get_permalink( $translated ) : '';
 
 		return $location;
+	}
+
+	/**
+	 * Match a postal code, state/province, "City, ST" or a city found in only one state.
+	 *
+	 * @param string $query Search text.
+	 * @param array  $args  Query args (post_types).
+	 *
+	 * @return array|null
+	 */
+	public function find_place( string $query, array $args = [] ): ?array {
+		$query      = trim( (string) preg_replace( '/\s+/', ' ', $query ) );
+		$post_types = array_values( array_intersect( (array) ( $args['post_types'] ?? [] ), Location::post_types() ) );
+		$post_types = $post_types ? $post_types : Location::post_types();
+
+		if ( '' === $query || ! $post_types ) {
+			return null;
+		}
+
+		$region = self::region_codes( $query );
+
+		if ( $region ) {
+			return $this->place_from( $post_types, [ 'region' => $region ], $query );
+		}
+
+		if ( preg_match( '/\d/', $query ) && preg_match( '/^[a-z0-9][a-z0-9 \-]{1,9}$/i', $query ) ) {
+			return $this->place_from( $post_types, [ 'postal' => [ strtoupper( str_replace( [ ' ', '-' ], '', $query ) ) ] ], $query );
+		}
+
+		$parts    = array_map( 'trim', explode( ',', $query, 2 ) );
+		$criteria = [ 'city' => [ strtolower( $parts[0] ) ] ];
+
+		if ( isset( $parts[1] ) ) {
+			// "Akron, OH 44308" and "Akron, Ohio" both work.
+			$region = self::region_codes( trim( (string) preg_replace( '/\s+[a-z0-9]*\d[a-z0-9 \-]*$/i', '', $parts[1] ) ) );
+
+			if ( ! $region ) {
+				return null;
+			}
+
+			$criteria['region'] = $region;
+		}
+
+		return $this->place_from( $post_types, $criteria, $query, ! isset( $parts[1] ) );
+	}
+
+	/**
+	 * Region values (code and name, lowercase) for a state or province code or name.
+	 *
+	 * @param string $text Text.
+	 *
+	 * @return string[]
+	 */
+	private static function region_codes( string $text ): array {
+		$text = strtolower( trim( $text ) );
+
+		if ( '' === $text ) {
+			return [];
+		}
+
+		foreach ( [ 'US', 'CA' ] as $country ) {
+			foreach ( Location_Data::subdivisions( $country ) as $code => $name ) {
+				if ( strtolower( $code ) === $text || strtolower( $name ) === $text ) {
+					return [ strtolower( $code ), strtolower( $name ) ];
+				}
+			}
+		}
+
+		return [];
+	}
+
+	/**
+	 * Bounds around indexed locations whose fields match.
+	 *
+	 * @param string[] $post_types  Post types.
+	 * @param array    $criteria    Field => accepted lowercase values (postal: uppercase, no spaces).
+	 * @param string   $label       Label.
+	 * @param bool     $one_region  Require every match to share one region.
+	 *
+	 * @return array|null
+	 */
+	private function place_from( array $post_types, array $criteria, string $label, bool $one_region = false ): ?array {
+		global $wpdb;
+
+		$rows  = [];
+		$table = Index::table();
+
+		foreach ( $post_types as $post_type ) {
+			$fields = Location::fields( $post_type );
+			$joins  = [];
+			$wheres = [];
+			$values = [];
+
+			foreach ( array_merge( $criteria, $one_region ? [ 'region' => null ] : [] ) as $field => $accepted ) {
+				$alias   = 'm_' . $field;
+				$joins[] = $wpdb->prepare( "JOIN {$wpdb->postmeta} {$alias} ON {$alias}.post_id = i.post_id AND {$alias}.meta_key = %s", $fields[ $field ] ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table and alias names.
+
+				if ( null === $accepted ) {
+					continue;
+				}
+
+				$column   = 'postal' === $field ? "REPLACE(REPLACE(UPPER({$alias}.meta_value), ' ', ''), '-', '')" : "LOWER(TRIM({$alias}.meta_value))";
+				$wheres[] = $column . ' IN (' . implode( ',', array_fill( 0, \count( $accepted ), '%s' ) ) . ')';
+				$values   = array_merge( $values, $accepted );
+			}
+
+			$region_column = $one_region ? 'LOWER(TRIM(m_region.meta_value))' : "''";
+			$sql           = "SELECT i.south, i.west, i.north, i.east, {$region_column} AS region FROM {$table} i " . implode( ' ', $joins ) . ' WHERE i.post_type = %s AND ' . implode( ' AND ', $wheres ) . ' LIMIT 1000';
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Plugin-owned table; values are prepared; the REST caller caches the answer.
+			$found = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( [ $post_type ], $values ) ), ARRAY_A );
+			$rows  = array_merge( $rows, (array) $found );
+		}
+
+		$regions = array_unique( array_map( static fn( $region ) => self::region_codes( $region )[0] ?? $region, array_column( $rows, 'region' ) ) );
+
+		if ( ! $rows || ( $one_region && \count( $regions ) > 1 ) ) {
+			return null;
+		}
+
+		$bounds = [
+			min( array_map( 'floatval', array_column( $rows, 'south' ) ) ),
+			min( array_map( 'floatval', array_column( $rows, 'west' ) ) ),
+			max( array_map( 'floatval', array_column( $rows, 'north' ) ) ),
+			max( array_map( 'floatval', array_column( $rows, 'east' ) ) ),
+		];
+
+		return [
+			'lat'    => ( $bounds[0] + $bounds[2] ) / 2,
+			'lng'    => ( $bounds[1] + $bounds[3] ) / 2,
+			'bounds' => $bounds,
+			'label'  => $label,
+		];
 	}
 
 	/**

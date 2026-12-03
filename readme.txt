@@ -35,9 +35,17 @@ The browser key needs the Maps JavaScript API, plus Places API (New) for address
 
 PO boxes and locations with only a city get that city's boundary. Locations with only a state or province get the state's boundary. They don't get a pin, but they're listed after pinned results whenever the map overlaps their boundary. Locations without a state or province aren't shown.
 
+= What do visitors see when geocoding fails? =
+
+Their results, filtered by what they typed. Searches match your own locations first (state, postal code, or city), then the geocoder. Geocoder errors and limits go to the log under Settings → Google Maps → Log. The only error a visitor sees is when the Google Maps JavaScript API itself doesn't load.
+
+= Can I have two maps on a page? =
+
+Not yet. The Map block can be used once per page.
+
 = How long are coordinates kept? =
 
-Google's terms allow caching geocoded coordinates for 30 days, so they're refreshed in the background after that. Place IDs and coordinates you enter by hand are kept.
+Google's Maps Platform service terms allow caching geocoded latitude/longitude for up to 30 consecutive days, so they're refreshed in the background after that by default. Place IDs can be stored indefinitely. You can change the refresh period under Settings → Google Maps → Geocoding, but longer than 30 days (or 0, never) is outside Google's terms. Coordinates you enter by hand are kept.
 
 == External services ==
 
@@ -52,7 +60,7 @@ This plugin connects to:
 
 = 1.0.0 =
 * Initial release.
-* Map, Map Canvas, Map Search, Map Filters and Map Results blocks.
+* Map, Map Canvas, Map Search, Map Filters, Map Results and Map Results Count blocks.
 * Built-in Locations post type and Location Type taxonomy, or any post type with mapped meta.
 * Background geocoding with Google and Nominatim, a queue, provider pauses, a daily limit and 30-day refresh.
 * City and state/province boundaries for PO boxes and partial addresses. Shown in results after pinned locations.

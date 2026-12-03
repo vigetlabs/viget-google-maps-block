@@ -28,6 +28,7 @@ class BlocksTest extends VGTGMB_TestCase {
 			'<!-- wp:viget-maps/map --><div class="wp-block-viget-maps-map">'
 			. '<!-- wp:viget-maps/map-search /-->'
 			. '<!-- wp:viget-maps/map-canvas /-->'
+			. '<!-- wp:viget-maps/map-results-count {"one":"{total} Local"} /-->'
 			. '<!-- wp:viget-maps/map-results /-->'
 			. '</div><!-- /wp:viget-maps/map -->'
 		);
@@ -36,6 +37,8 @@ class BlocksTest extends VGTGMB_TestCase {
 		$this->assertStringContainsString( 'data-vgtgmb-search', $html );
 		$this->assertStringContainsString( 'data-vgtgmb-canvas', $html );
 		$this->assertStringContainsString( 'Akron Local', $html );
+		$this->assertStringContainsString( 'data-vgtgmb-count', $html );
+		$this->assertStringContainsString( '>1 Local</p>', $html );
 		$this->assertStringNotContainsString( 'test-key', $html, 'Server key never reaches the page.' );
 	}
 

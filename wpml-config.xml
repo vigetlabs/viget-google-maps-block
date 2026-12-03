@@ -32,5 +32,10 @@
 		<gutenberg-block type="viget-maps/map-canvas" translate="1">
 			<key name="label" />
 		</gutenberg-block>
+		<gutenberg-block type="viget-maps/map-results-count" translate="1">
+			<key name="zero" />
+			<key name="one" />
+			<key name="many" />
+		</gutenberg-block>
 	</gutenberg-blocks>
 </wpml-config>

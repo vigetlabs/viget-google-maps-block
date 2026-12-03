@@ -5,7 +5,9 @@
  * @package Viget\GoogleMapsBlock
  */
 
+use Viget\GoogleMapsBlock\Index;
 use Viget\GoogleMapsBlock\Location;
+use Viget\GoogleMapsBlock\Log;
 use Viget\GoogleMapsBlock\Map;
 
 /**
@@ -261,13 +263,13 @@ class ResultsTest extends VGTGMB_TestCase {
 	}
 
 	/**
-	 * GET /geocode returns coordinates and caches them.
+	 * GET /geocode asks the geocoder for places the site doesn't have, and caches them.
 	 */
 	public function test_rest_geocode(): void {
 		$this->google_point( 41.08, -81.51 );
 
 		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
-		$request->set_param( 'query', 'Akron' );
+		$request->set_param( 'query', 'Cleveland' );
 
 		$this->assertSame( 41.08, rest_do_request( $request )->get_data()['lat'] );
 
@@ -287,10 +289,15 @@ class ResultsTest extends VGTGMB_TestCase {
 		$first->set_param( 'query', 'One' );
 		rest_do_request( $first );
 
-		$second = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$this->requests = [];
+		$second         = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
 		$second->set_param( 'query', 'Two' );
+		$response = rest_do_request( $second );
 
-		$this->assertSame( 429, rest_do_request( $second )->get_status() );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'text', $response->get_data()['type'] );
+		$this->assertEmpty( $this->requests );
+		$this->assertFalse( get_transient( 'vgtgmb_search_' . md5( (string) wp_json_encode( [ 'two', '', Location::post_types(), Index::cache_version() ] ) ) ), 'A rate-limited fallback is not cached.' );
 	}
 
 	/**
@@ -310,7 +317,7 @@ class ResultsTest extends VGTGMB_TestCase {
 		$this->assertSame( 200, rest_do_request( $request )->get_status() );
 
 		$request->set_param( 'query', 'Two' );
-		$this->assertSame( 503, rest_do_request( $request )->get_status() );
+		$this->assertSame( 'text', rest_do_request( $request )->get_data()['type'] );
 
 		$this->assertFalse( vgtgmb()->geocoder->limit_reached() );
 	}
@@ -391,5 +398,107 @@ class ResultsTest extends VGTGMB_TestCase {
 
 		$this->assertStringContainsString( 'THEME CARD', $html );
 		$this->assertSame( 'location-card', $outdated[0]['name'] );
+	}
+	/**
+	 * Searches match the site's own locations before asking a geocoder.
+	 */
+	public function test_search_matches_local_locations(): void {
+		$this->nominatim_area( 41.0, -81.6, 41.2, -81.4 );
+		$this->create_location(
+			[
+				'city'   => 'Akron',
+				'region' => 'OH',
+				'postal' => '44308',
+				'lat'    => '41.08',
+				'lng'    => '-81.51',
+			],
+			'Akron Local'
+		);
+		$this->create_location(
+			[
+				'city'   => 'Springfield',
+				'region' => 'OH',
+				'lat'    => '39.92',
+				'lng'    => '-83.81',
+			]
+		);
+		$this->create_location(
+			[
+				'city'   => 'Springfield',
+				'region' => 'IL',
+				'lat'    => '39.78',
+				'lng'    => '-89.65',
+			]
+		);
+		$this->process_changes();
+		$this->requests = [];
+
+		foreach ( [ 'Ohio', 'oh', '44308', 'Akron, OH', 'akron', 'Springfield, IL' ] as $query ) {
+			$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+			$request->set_param( 'query', $query );
+
+			$this->assertSame( 'place', rest_do_request( $request )->get_data()['type'], $query );
+		}
+
+		$this->assertEmpty( $this->requests, 'Local matches never call a geocoder.' );
+
+		$this->responses['maps.googleapis.com']         = static fn() => self::json( [ 'status' => 'ZERO_RESULTS' ] );
+		$this->responses['nominatim.openstreetmap.org'] = static fn() => self::json( [] );
+
+		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$request->set_param( 'query', 'Springfield' );
+
+		$this->assertSame( 'text', rest_do_request( $request )->get_data()['type'], 'A city in two regions is ambiguous.' );
+	}
+
+	/**
+	 * A geocoder error falls back to a text search and is logged.
+	 */
+	public function test_search_error_falls_back_to_text(): void {
+		Log::clear();
+		$this->responses['maps.googleapis.com'] = static fn() => self::json(
+			[
+				'status'        => 'REQUEST_DENIED',
+				'error_message' => 'Bad key',
+			]
+		);
+
+		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$request->set_param( 'query', 'Nowhere in particular' );
+		$response = rest_do_request( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame(
+			[
+				'type'  => 'text',
+				'label' => 'Nowhere in particular',
+			],
+			$response->get_data()
+		);
+		$this->assertContains( 'search_error', wp_list_pluck( Log::get(), 'event' ) );
+	}
+
+	/**
+	 * The count block fills its template from the first page of results.
+	 */
+	public function test_count_text(): void {
+		$templates = Map::count_templates( [ 'many' => '{start}-{end} of {total} ({points} pins, page {page}/{pages})' ] );
+
+		$this->assertSame(
+			'11-20 of 42 (40 pins, page 2/5)',
+			Map::count_text(
+				$templates,
+				[
+					'total'    => 42,
+					'points'   => 40,
+					'areas'    => 2,
+					'page'     => 2,
+					'pages'    => 5,
+					'per_page' => 10,
+				]
+			)
+		);
+		$this->assertSame( 'Showing 1 location', Map::count_text( $templates, [ 'total' => 1 ] ) );
+		$this->assertSame( 'No locations found', Map::count_text( $templates, [ 'total' => 0 ] ) );
 	}
 }

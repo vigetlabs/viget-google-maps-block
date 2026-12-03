@@ -23,7 +23,7 @@ class Log {
 	const MAX_ENTRIES = 200;
 
 	/**
-	 * Add an entry when the debug log is on.
+	 * Add an entry. Errors are always kept; everything else only when the detailed log is on.
 	 *
 	 * @param string $event   Event name.
 	 * @param string $message Message.
@@ -32,12 +32,12 @@ class Log {
 	 * @return void
 	 */
 	public static function add( string $event, string $message, array $context = [] ): void {
-		$enabled = vgtgmb()->settings->feature( 'debug_log' );
+		$enabled = str_ends_with( $event, '_error' ) || vgtgmb()->settings->feature( 'debug_log' );
 
 		/**
 		 * Filters whether an event is logged.
 		 *
-		 * @param bool   $enabled Whether the debug log is on.
+		 * @param bool   $enabled True for errors, or when the detailed log is on.
 		 * @param string $event   Event name.
 		 */
 		if ( ! apply_filters( 'vgtgmb_log_enabled', $enabled, $event ) ) {

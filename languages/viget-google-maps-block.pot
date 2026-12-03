@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T02:07:17+00:00\n"
+"POT-Creation-Date: 2026-12-03T03:05:02+00:00\n"
 "Project-Id-Version: Viget Google Maps Block 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
 "X-Domain: viget-google-maps-block\n"
@@ -68,138 +68,138 @@ msgstr ""
 msgid "Status & Tools"
 msgstr ""
 
-#: includes/class-admin.php:44
+#: includes/class-admin.php:42
 msgid "Log"
 msgstr ""
 
-#: includes/class-admin.php:57
+#: includes/class-admin.php:54
 msgid "Geocode queued locations now"
 msgstr ""
 
-#: includes/class-admin.php:58
+#: includes/class-admin.php:55
 msgid "Queue locations that were never placed"
 msgstr ""
 
-#: includes/class-admin.php:59
+#: includes/class-admin.php:56
 msgid "Retry failed locations"
 msgstr ""
 
-#: includes/class-admin.php:60
+#: includes/class-admin.php:57
 msgid "Re-geocode every location"
 msgstr ""
 
-#: includes/class-admin.php:61
+#: includes/class-admin.php:58
 msgid "Rebuild the map index"
 msgstr ""
 
-#: includes/class-admin.php:62
+#: includes/class-admin.php:59
 msgid "Resume paused providers"
 msgstr ""
 
-#: includes/class-admin.php:63
+#: includes/class-admin.php:60
 msgid "Clear cached geocoding and map data"
 msgstr ""
 
-#: includes/class-admin.php:64
+#: includes/class-admin.php:61
 msgid "Clear the log"
 msgstr ""
 
-#: includes/class-admin.php:75
+#: includes/class-admin.php:72
 msgid "Pinned"
 msgstr ""
 
-#: includes/class-admin.php:76
+#: includes/class-admin.php:73
 msgid "Pinned by hand"
 msgstr ""
 
-#: includes/class-admin.php:77
+#: includes/class-admin.php:74
 msgid "City or state only"
 msgstr ""
 
-#: includes/class-admin.php:78
+#: includes/class-admin.php:75
 msgid "Waiting to geocode"
 msgstr ""
 
-#: includes/class-admin.php:79
+#: includes/class-admin.php:76
 #: views/admin/tools.php:39
 msgid "Not found"
 msgstr ""
 
-#: includes/class-admin.php:80
+#: includes/class-admin.php:77
 msgid "Not enough address"
 msgstr ""
 
-#: includes/class-admin.php:81
+#: includes/class-admin.php:78
 msgid "Never placed"
 msgstr ""
 
-#: includes/class-admin.php:119
+#: includes/class-admin.php:116
 msgid "You don’t have permission to do that."
 msgstr ""
 
 #. translators: 1: locations placed, 2: locations left.
-#: includes/class-admin.php:132
+#: includes/class-admin.php:129
 #, php-format
 msgid "Placed %1$d locations. %2$d left; the rest run in the background."
 msgstr ""
 
 #. translators: %d: number of locations.
-#: includes/class-admin.php:139
-#: includes/class-admin.php:143
-#: includes/class-admin.php:147
+#: includes/class-admin.php:136
+#: includes/class-admin.php:140
+#: includes/class-admin.php:144
 #, php-format
 msgid "Queued %d locations."
 msgstr ""
 
-#: includes/class-admin.php:163
+#: includes/class-admin.php:160
 msgid "Rebuilt the map index."
 msgstr ""
 
-#: includes/class-admin.php:168
+#: includes/class-admin.php:165
 msgid "Providers resumed."
 msgstr ""
 
-#: includes/class-admin.php:173
+#: includes/class-admin.php:170
 msgid "Caches cleared."
 msgstr ""
 
-#: includes/class-admin.php:177
+#: includes/class-admin.php:174
 msgid "Log cleared."
 msgstr ""
 
-#: includes/class-admin.php:209
+#: includes/class-admin.php:206
 #: build/blocks/map-canvas/index.js:1
 msgid "Map"
 msgstr ""
 
-#: includes/class-admin.php:237
+#: includes/class-admin.php:234
 msgid "City only"
 msgstr ""
 
-#: includes/class-admin.php:237
+#: includes/class-admin.php:234
 msgid "State or province only"
 msgstr ""
 
-#: includes/class-admin.php:268
+#: includes/class-admin.php:265
 msgid "browser API key"
 msgstr ""
 
-#: includes/class-admin.php:272
+#: includes/class-admin.php:269
 msgid "server API key"
 msgstr ""
 
-#: includes/class-admin.php:276
+#: includes/class-admin.php:273
 #: views/admin/settings-general.php:27
 msgid "Map ID"
 msgstr ""
 
 #. translators: %s: list of missing settings.
-#: includes/class-admin.php:286
+#: includes/class-admin.php:283
 #, php-format
 msgid "Google Maps needs a %s."
 msgstr ""
 
-#: includes/class-admin.php:288
+#: includes/class-admin.php:285
 msgid "Open settings"
 msgstr ""
 
@@ -508,81 +508,83 @@ msgid "Yukon"
 msgstr ""
 
 #. translators: %s: number of locations in the cluster.
-#: includes/class-map.php:204
+#: includes/class-map.php:211
 #, php-format
 msgid "%s locations. Zoom in."
 msgstr ""
 
 #. translators: %s: location name.
-#: includes/class-map.php:206
+#: includes/class-map.php:213
 #, php-format
 msgid "%s, show details"
 msgstr ""
 
-#: includes/class-map.php:207
+#: includes/class-map.php:214
 msgid "Search location"
 msgstr ""
 
-#: includes/class-map.php:208
+#: includes/class-map.php:215
 msgid "Finding your location…"
 msgstr ""
 
-#: includes/class-map.php:209
+#: includes/class-map.php:216
 msgid "Location access was denied. Search by city, address or postal code instead."
 msgstr ""
 
-#: includes/class-map.php:210
+#: includes/class-map.php:217
 msgid "Your location couldn’t be found. Search by city, address or postal code instead."
 msgstr ""
 
-#: includes/class-map.php:211
-#: includes/class-rest.php:309
+#: includes/class-map.php:218
+#: includes/class-rest.php:305
 msgid "Enter a city, address or postal code."
 msgstr ""
 
-#: includes/class-map.php:212
-msgid "We couldn’t find that place. Check the spelling or try a postal code."
-msgstr ""
-
-#: includes/class-map.php:213
-msgid "Search isn’t available right now. Please try again."
-msgstr ""
-
-#: includes/class-map.php:214
-#: includes/class-rest.php:322
-msgid "Too many searches. Wait a minute and try again."
-msgstr ""
-
-#: includes/class-map.php:215
+#: includes/class-map.php:219
 msgid "Loading locations…"
 msgstr ""
 
-#: includes/class-map.php:216
+#: includes/class-map.php:220
 msgid "Locations couldn’t be loaded. Please refresh the page."
 msgstr ""
 
-#: includes/class-map.php:217
+#: includes/class-map.php:221
 msgid "The map couldn’t be loaded. All locations are listed below."
 msgstr ""
 
-#: includes/class-map.php:218
+#: includes/class-map.php:222
 msgid "Close"
 msgstr ""
 
-#: includes/class-map.php:219
+#: includes/class-map.php:223
 msgid "Your location"
 msgstr ""
 
-#: includes/class-map.php:402
+#: includes/class-map.php:429
+#: build/blocks/map-results-count/index.js:1
+msgid "No locations found"
+msgstr ""
+
+#: includes/class-map.php:430
+#: build/blocks/map-results-count/index.js:1
+msgid "Showing 1 location"
+msgstr ""
+
+#: includes/class-map.php:431
+#: build/blocks/map-results-count/index.js:1
+msgid "Showing {start}–{end} of {total} locations"
+msgstr ""
+
+#: includes/class-map.php:483
 msgid "No locations match. Try zooming out or clearing filters."
 msgstr ""
 
-#: includes/class-map.php:402
+#: includes/class-map.php:483
 msgid "No locations yet."
 msgstr ""
 
 #. translators: %s: number of locations.
-#: includes/class-map.php:406
+#: includes/class-map.php:487
 #, php-format
 msgid "%s location"
 msgid_plural "%s locations"
@@ -590,13 +592,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: distance in miles.
-#: includes/class-map.php:423
+#: includes/class-map.php:504
 #, php-format
 msgid "%s mi away"
 msgstr ""
 
 #. translators: %s: distance in kilometers.
-#: includes/class-map.php:427
+#: includes/class-map.php:508
 #, php-format
 msgid "%s km away"
 msgstr ""
@@ -674,20 +676,20 @@ msgstr ""
 msgid "Types"
 msgstr ""
 
-#: includes/class-queue.php:494
+#: includes/class-queue.php:495
 msgid "Address matched an area, not a street address."
 msgstr ""
 
-#: includes/class-queue.php:546
+#: includes/class-queue.php:547
 msgid "Not found."
 msgstr ""
 
-#: includes/class-rest.php:313
+#: includes/class-rest.php:309
 msgid "Search is turned off."
 msgstr ""
 
-#: includes/class-rest.php:339
-msgid "Search isn’t available right now. Try again later."
+#: includes/class-rest.php:380
+msgid "Visitor search rate limit reached."
 msgstr ""
 
 #: includes/class-settings.php:85
@@ -727,7 +729,7 @@ msgid "Address autocomplete in the editor (needs the Places API on the browser k
 msgstr ""
 
 #: includes/class-settings.php:94
-msgid "Debug log"
+msgid "Detailed log (errors are always logged)"
 msgstr ""
 
 #: includes/class-settings.php:217
@@ -807,7 +809,7 @@ msgstr ""
 msgid "HTTP %d"
 msgstr ""
 
-#: includes/sources/class-post-type-source.php:34
+#: includes/sources/class-post-type-source.php:35
 msgid "Post types"
 msgstr ""
 
@@ -992,7 +994,17 @@ msgid "Refresh coordinates after (days)"
 msgstr ""
 
 #: views/admin/settings-geocoding.php:26
-msgid "Google’s terms allow caching coordinates for 30 days. 0 never refreshes. Manual coordinates are never refreshed."
+msgid "How long coordinates from Google are kept before they’re looked up again. 0 never refreshes. Manual coordinates and OpenStreetMap boundaries never expire."
+msgstr ""
+
+#. translators: %s: link to the Google Maps Platform service terms.
+#: views/admin/settings-geocoding.php:29
+#, php-format
+msgid "Google’s %s allow caching latitude/longitude for up to 30 consecutive days, after which it must be refreshed or deleted. Place IDs can be stored indefinitely. Longer than 30 days, or 0, is outside those terms."
+msgstr ""
+
+#: views/admin/settings-geocoding.php:30
+msgid "Maps Platform service terms"
 msgstr ""
 
 #: views/admin/settings.php:22
@@ -1098,6 +1110,28 @@ msgstr ""
 
 #: build/blocks/map-filters/index.js:2
 msgid "Map Filters"
+msgstr ""
+
+#: build/blocks/map-results-count/index.js:1
+msgid "No results"
+msgstr ""
+
+#: build/blocks/map-results-count/index.js:1
+msgid "One result"
+msgstr ""
+
+#: build/blocks/map-results-count/index.js:1
+msgid "Several results"
+msgstr ""
+
+#: build/blocks/map-results-count/index.js:1
+msgid "Count text"
+msgstr ""
+
+#. translators: %s: list of tokens.
+#: build/blocks/map-results-count/index.js:2
+#, js-format
+msgid "Tokens: %s. Leave blank for the default."
 msgstr ""
 
 #: build/blocks/map-results/index.js:1
@@ -1287,6 +1321,16 @@ msgstr ""
 #: build/blocks/map-filters/block.json
 msgctxt "block description"
 msgid "Dropdowns for the taxonomies chosen on the Map block."
+msgstr ""
+
+#: build/blocks/map-results-count/block.json
+msgctxt "block title"
+msgid "Map Results Count"
+msgstr ""
+
+#: build/blocks/map-results-count/block.json
+msgctxt "block description"
+msgid "How many locations match, like “Showing 1–10 of 42 locations”."
 msgstr ""
 
 #: build/blocks/map-results/block.json

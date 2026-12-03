@@ -91,7 +91,7 @@ class Settings {
 			'directions'       => __( 'Directions link', 'viget-google-maps-block' ),
 			'url_state'        => __( 'Keep search and map position in the URL', 'viget-google-maps-block' ),
 			'autocomplete'     => __( 'Address autocomplete in the editor (needs the Places API on the browser key)', 'viget-google-maps-block' ),
-			'debug_log'        => __( 'Debug log', 'viget-google-maps-block' ),
+			'debug_log'        => __( 'Detailed log (errors are always logged)', 'viget-google-maps-block' ),
 		];
 	}
 

@@ -39,10 +39,7 @@ class Admin {
 	 */
 	public function add_tabs( array $tabs ): array {
 		$tabs['tools'] = __( 'Status & Tools', 'viget-google-maps-block' );
-
-		if ( vgtgmb()->settings->feature( 'debug_log' ) ) {
-			$tabs['log'] = __( 'Log', 'viget-google-maps-block' );
-		}
+		$tabs['log']   = __( 'Log', 'viget-google-maps-block' );
 
 		return $tabs;
 	}
