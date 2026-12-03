@@ -1,6 +1,6 @@
 {
   "name": "viget-google-maps-block",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Google Maps blocks for any post type: background geocoding, clustering, search, near me and an accessible results list. FacetWP optional.",
   "author": "Viget",
   "license": "GPL-2.0-or-later",
