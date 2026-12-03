@@ -60,7 +60,13 @@ class Settings {
 			'source'           => 'post_type',
 			'post_types'       => [ 'vgtgmb_location' ],
 			'location_type'    => true,
-			'features'         => array_fill_keys( array_keys( self::feature_choices() ), true ),
+			'features'         => array_merge(
+				array_fill_keys( array_keys( self::feature_choices() ), true ),
+				[
+					'autocomplete' => false,
+					'debug_log'    => false,
+				]
+			),
 			'units'            => 'mi',
 			'provider_order'   => [ 'google', 'nominatim' ],
 			'daily_limit'      => 2500,
@@ -84,7 +90,7 @@ class Settings {
 			'info_window'      => __( 'Info window when a marker is selected', 'viget-google-maps-block' ),
 			'directions'       => __( 'Directions link', 'viget-google-maps-block' ),
 			'url_state'        => __( 'Keep search and map position in the URL', 'viget-google-maps-block' ),
-			'autocomplete'     => __( 'Address autocomplete in the editor', 'viget-google-maps-block' ),
+			'autocomplete'     => __( 'Address autocomplete in the editor (needs the Places API on the browser key)', 'viget-google-maps-block' ),
 			'debug_log'        => __( 'Debug log', 'viget-google-maps-block' ),
 		];
 	}

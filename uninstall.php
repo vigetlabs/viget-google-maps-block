@@ -8,13 +8,13 @@
  * @package Viget\GoogleMapsBlock
  */
 
-if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
 global $wpdb;
 
-foreach ( [ 'vgtgmb_settings', 'vgtgmb_geocoder_stats', 'vgtgmb_geocoder_pauses', 'vgtgmb_cache_version', 'vgtgmb_db_version', 'vgtgmb_log' ] as $vgtgmb_option ) {
+foreach ( [ 'vgtgmb_settings', 'vgtgmb_geocoder_stats', 'vgtgmb_geocoder_pauses', 'vgtgmb_geocoder_salt', 'vgtgmb_cache_version', 'vgtgmb_db_version', 'vgtgmb_log', 'vgtgmb_queue_lock', 'vgtgmb_server_key_hash' ] as $vgtgmb_option ) {
 	delete_option( $vgtgmb_option );
 }
 
@@ -25,8 +25,13 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}vgtgmb_index" );
 
 wp_clear_scheduled_hook( 'vgtgmb_process_queue' );
+wp_clear_scheduled_hook( 'vgtgmb_refresh_expired' );
 
 if ( defined( 'VGTGMB_UNINSTALL_DATA' ) && VGTGMB_UNINSTALL_DATA ) {
+	// The plugin isn't loaded during uninstall.
+	register_post_type( 'vgtgmb_location' );
+	register_taxonomy( 'vgtgmb_location_type', 'vgtgmb_location' );
+
 	$vgtgmb_posts = get_posts(
 		[
 			'post_type'      => 'vgtgmb_location',
@@ -40,5 +45,19 @@ if ( defined( 'VGTGMB_UNINSTALL_DATA' ) && VGTGMB_UNINSTALL_DATA ) {
 		wp_delete_post( $vgtgmb_post_id, true );
 	}
 
-	delete_post_meta_by_key( '_vgtgmb_location' );
+	// Address and geocode meta, including on other post types used as locations.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk meta cleanup.
+	$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_vgtgmb\\_%'" );
+
+	$vgtgmb_terms = get_terms(
+		[
+			'taxonomy'   => 'vgtgmb_location_type',
+			'hide_empty' => false,
+			'fields'     => 'ids',
+		]
+	);
+
+	foreach ( is_array( $vgtgmb_terms ) ? $vgtgmb_terms : [] as $vgtgmb_term_id ) {
+		wp_delete_term( $vgtgmb_term_id, 'vgtgmb_location_type' );
+	}
 }

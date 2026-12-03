@@ -100,15 +100,17 @@
 	-->
 
 	<!--
-	View templates are `require`d into a method's local scope, but PHPCS's static
+	View templates and front-end templates are `include`d into a method's local scope, but PHPCS's static
 	analysis treats their top-level variables as if they were true PHP globals.
-	Exclude the two sniffs that misfire on that pattern for files under /views/.
+	Exclude the two sniffs that misfire on that pattern for files under /views/ and /templates/.
 	-->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<exclude-pattern>/views/*</exclude-pattern>
+		<exclude-pattern>/templates/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.WP.GlobalVariablesOverride">
 		<exclude-pattern>/views/*</exclude-pattern>
+		<exclude-pattern>/templates/*</exclude-pattern>
 	</rule>
 
 	<!--

@@ -1,0 +1,231 @@
+.vgtgmb-map {
+	--vgtgmb-accent: var(--wp--preset--color--primary, #1d4ed8);
+	--vgtgmb-cluster-background: var(--vgtgmb-accent);
+	--vgtgmb-cluster-color: #fff;
+	--vgtgmb-origin-color: #d93025;
+	--vgtgmb-selected-background: color-mix(in srgb, var(--vgtgmb-accent) 8%, transparent);
+	--vgtgmb-results-max-height: var(--vgtgmb-map-height, 560px);
+}
+
+.vgtgmb-canvas {
+	position: relative;
+}
+
+.vgtgmb-canvas__map {
+	width: 100%;
+	height: var(--vgtgmb-map-height, 560px);
+	background: #e5e3df;
+}
+
+.vgtgmb-canvas__skip:focus {
+	position: absolute;
+	inset: 0.5rem auto auto 0.5rem;
+	z-index: 10;
+	width: auto;
+	height: auto;
+	clip-path: none;
+	padding: 0.5rem 1rem;
+	background: #fff;
+	color: #000;
+}
+
+.vgtgmb-map.is-map-unavailable .vgtgmb-canvas__map {
+	display: none;
+}
+
+.vgtgmb-canvas__message {
+	margin: 0;
+	padding: 1rem;
+	background: #f6f7f7;
+}
+
+.vgtgmb-canvas__placeholder {
+	min-height: var(--vgtgmb-map-height, 560px);
+}
+
+.vgtgmb-cluster {
+	display: grid;
+	place-items: center;
+	min-width: 2.5rem;
+	height: 2.5rem;
+	padding: 0 0.5rem;
+	border: 3px solid color-mix(in srgb, var(--vgtgmb-cluster-color) 70%, transparent);
+	border-radius: 999px;
+	background: var(--vgtgmb-cluster-background);
+	color: var(--vgtgmb-cluster-color);
+	font-size: 0.875rem;
+	font-weight: 700;
+	line-height: 1;
+	box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+
+	&.is-medium {
+		min-width: 3rem;
+		height: 3rem;
+	}
+
+	&.is-large {
+		min-width: 3.5rem;
+		height: 3.5rem;
+		font-size: 1rem;
+	}
+}
+
+.vgtgmb-pin {
+	transition: transform 0.15s ease;
+	transform-origin: bottom center;
+
+	&.is-highlighted {
+		transform: scale(1.25);
+	}
+}
+
+.vgtgmb-origin {
+	width: 1rem;
+	height: 1rem;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	background: var(--vgtgmb-origin-color);
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--vgtgmb-origin-color) 25%, transparent);
+}
+
+.vgtgmb-search__controls,
+.vgtgmb-filters__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: end;
+}
+
+.vgtgmb-search__input {
+	flex: 1 1 16rem;
+	min-height: 2.75rem;
+}
+
+.vgtgmb-search__label,
+.vgtgmb-filters__label {
+	display: block;
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+}
+
+.vgtgmb-search__label.is-hidden-label {
+	opacity: 0.6;
+}
+
+.vgtgmb-search__error:empty {
+	display: none;
+}
+
+.vgtgmb-search__error {
+	margin: 0.5rem 0 0;
+	color: #b32d2e;
+}
+
+.vgtgmb-search__clear {
+	padding: 0.5rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.vgtgmb-filters__select {
+	min-height: 2.75rem;
+}
+
+.vgtgmb-results {
+	max-height: var(--vgtgmb-results-max-height);
+	overflow-y: auto;
+}
+
+.vgtgmb-map.is-loading .vgtgmb-results__items {
+	opacity: 0.6;
+}
+
+.vgtgmb-results__status {
+	margin-top: 0;
+	font-weight: 600;
+}
+
+.vgtgmb-results__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.vgtgmb-results__item + .vgtgmb-results__item {
+	border-top: 1px solid currentcolor;
+	border-top-color: color-mix(in srgb, currentcolor 15%, transparent);
+}
+
+.vgtgmb-results__group-label {
+	margin: 1.5rem 0 0.5rem;
+	font-weight: 600;
+}
+
+.vgtgmb-results__pagination {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 1rem;
+}
+
+.vgtgmb-card {
+	position: relative;
+	padding: 1rem 0.75rem;
+
+	&.is-selected,
+	&:focus-within {
+		background: var(--vgtgmb-selected-background);
+	}
+}
+
+.vgtgmb-card__title {
+	margin: 0 0 0.25rem;
+	font-size: 1.125rem;
+}
+
+.vgtgmb-card__distance {
+	margin: 0 0 0.25rem;
+	font-size: 0.875rem;
+}
+
+.vgtgmb-card__address {
+	margin: 0 0 0.5rem;
+	font-style: normal;
+}
+
+.vgtgmb-card__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.vgtgmb-card__show:focus {
+	position: static;
+	width: auto;
+	height: auto;
+	margin-top: 0.5rem;
+	clip-path: none;
+}
+
+.vgtgmb-info {
+	padding: 0;
+	max-width: 18rem;
+}
+
+.vgtgmb-info__title {
+	font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.vgtgmb-pin {
+		transition: none;
+	}
+}

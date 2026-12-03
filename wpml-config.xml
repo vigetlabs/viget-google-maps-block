@@ -1,0 +1,36 @@
+<wpml-config>
+	<custom-types>
+		<custom-type translate="2">vgtgmb_location</custom-type>
+	</custom-types>
+	<taxonomies>
+		<taxonomy translate="2">vgtgmb_location_type</taxonomy>
+	</taxonomies>
+	<custom-fields>
+		<custom-field action="copy">_vgtgmb_street</custom-field>
+		<custom-field action="copy">_vgtgmb_line2</custom-field>
+		<custom-field action="copy">_vgtgmb_city</custom-field>
+		<custom-field action="copy">_vgtgmb_region</custom-field>
+		<custom-field action="copy">_vgtgmb_postal</custom-field>
+		<custom-field action="copy">_vgtgmb_country</custom-field>
+		<custom-field action="copy">_vgtgmb_phone</custom-field>
+		<custom-field action="copy">_vgtgmb_email</custom-field>
+		<custom-field action="translate">_vgtgmb_website</custom-field>
+		<custom-field action="copy">_vgtgmb_lat_override</custom-field>
+		<custom-field action="copy">_vgtgmb_lng_override</custom-field>
+		<custom-field action="ignore">_vgtgmb_geo</custom-field>
+		<custom-field action="ignore">_vgtgmb_status</custom-field>
+		<custom-field action="ignore">_vgtgmb_expires</custom-field>
+		<custom-field action="ignore">_vgtgmb_lat</custom-field>
+		<custom-field action="ignore">_vgtgmb_lng</custom-field>
+	</custom-fields>
+	<gutenberg-blocks>
+		<gutenberg-block type="viget-maps/map-search" translate="1">
+			<key name="label" />
+			<key name="placeholder" />
+			<key name="buttonText" />
+		</gutenberg-block>
+		<gutenberg-block type="viget-maps/map-canvas" translate="1">
+			<key name="label" />
+		</gutenberg-block>
+	</gutenberg-blocks>
+</wpml-config>

@@ -1,0 +1,1250 @@
+/**
+ * Map block frontend. One controller per Map block: loads Google Maps when the map scrolls
+ * into view, keeps markers, search, filters and the results list in step, and exposes
+ * DOM events (vgtgmb:ready, vgtgmb:update, vgtgmb:select) for themes.
+ */
+import { MarkerClusterer } from '@googlemaps/markerclusterer';
+
+const EARTH_RADIUS_KM = 6371.0088;
+const PRECISION = 10000;
+
+let googleLoader = null;
+
+const authFailureMaps = new Set();
+
+/**
+ * Show the unavailable message on every map when Google rejects the key.
+ *
+ * @param {LocationMap} map Map controller.
+ */
+function watchAuthFailure( map ) {
+	if ( ! authFailureMaps.size ) {
+		const previous = window.gm_authFailure;
+
+		window.gm_authFailure = () => {
+			authFailureMaps.forEach( ( item ) => item.showUnavailable() );
+			previous?.();
+		};
+	}
+
+	authFailureMaps.add( map );
+}
+
+/**
+ * Load the Maps JavaScript API once per page.
+ *
+ * @param {Object} config Map config.
+ * @return {Promise<void>} Resolves when google.maps.importLibrary is ready.
+ */
+function loadGoogleMaps( config ) {
+	if ( window.google?.maps?.importLibrary ) {
+		return Promise.resolve();
+	}
+
+	if ( ! googleLoader ) {
+		googleLoader = new Promise( ( resolve, reject ) => {
+			const callback = '__vgtgmbMapsReady';
+			const params = new URLSearchParams( {
+				key: config.apiKey,
+				v: 'weekly',
+				loading: 'async',
+				callback,
+				language: config.language,
+			} );
+
+			if ( config.region ) {
+				params.set( 'region', config.region );
+			}
+
+			window[ callback ] = () => resolve();
+
+			const script = document.createElement( 'script' );
+			script.src = `https://maps.googleapis.com/maps/api/js?${ params }`;
+			script.async = true;
+			script.onerror = () =>
+				reject( new Error( 'Google Maps failed to load' ) );
+			document.head.append( script );
+		} );
+	}
+
+	return googleLoader;
+}
+
+/**
+ * Great-circle distance in kilometers.
+ *
+ * @param {number[]} a [lat, lng].
+ * @param {number[]} b [lat, lng].
+ * @return {number} Kilometers.
+ */
+function distanceKm( a, b ) {
+	const toRad = ( deg ) => ( deg * Math.PI ) / 180;
+	const dLat = toRad( b[ 0 ] - a[ 0 ] );
+	const dLng = toRad( b[ 1 ] - a[ 1 ] );
+	const h =
+		Math.sin( dLat / 2 ) ** 2 +
+		Math.cos( toRad( a[ 0 ] ) ) *
+			Math.cos( toRad( b[ 0 ] ) ) *
+			Math.sin( dLng / 2 ) ** 2;
+
+	return 2 * EARTH_RADIUS_KM * Math.asin( Math.min( 1, Math.sqrt( h ) ) );
+}
+
+const round = ( value ) => Math.round( value * PRECISION ) / PRECISION;
+
+const prefersReducedMotion = () =>
+	window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+const format = ( text, ...values ) => {
+	let i = 0;
+	return text.replace( /%(\d+\$)?s/g, ( match, position ) =>
+		String(
+			position ? values[ parseInt( position, 10 ) - 1 ] : values[ i++ ]
+		)
+	);
+};
+
+class LocationMap {
+	/**
+	 * @param {HTMLElement} root Map block element.
+	 */
+	constructor( root ) {
+		this.root = root;
+		this.config = JSON.parse( root.dataset.vgtgmbMap || '{}' );
+		this.strings = this.config.strings || {};
+		this.features = this.config.features || {};
+		this.hooks = window.vgtgmbHooks || {};
+
+		this.canvas = root.querySelector( '[data-vgtgmb-canvas]' );
+		this.message = root.querySelector( '[data-vgtgmb-message]' );
+		this.searchForm = root.querySelector( '[data-vgtgmb-search]' );
+		this.filtersForm = root.querySelector( '[data-vgtgmb-filters]' );
+		this.resultsWrapper = root.querySelector( '.vgtgmb-results' );
+		this.status = root.querySelector( '[data-vgtgmb-status]' );
+
+		this.state = {
+			bounds: null,
+			origin: null,
+			originLabel: '',
+			filters: {},
+			page: 1,
+		};
+
+		this.map = null;
+		this.markers = new Map();
+		this.markerData = [];
+		this.pins = [];
+		this.visibleIds = null;
+		this.facetIds = null;
+		this.clusterer = null;
+		this.infoWindow = null;
+		this.originMarker = null;
+		this.selectedId = null;
+		this.ignoreNextIdle = true;
+		this.resultsRequest = null;
+		this.searchController = null;
+		this.originToken = 0;
+		this.searchCache = new Map();
+		this.statusTimer = null;
+
+		root.vgtgmbMap = this;
+
+		this.readUrlState();
+		this.bindSearch();
+		this.bindFilters();
+		this.bindResults();
+		this.bindFacetWP();
+		this.setupMap();
+	}
+
+	get results() {
+		if ( this.config.facetwp ) {
+			return this.root.querySelector( '.facetwp-template' );
+		}
+
+		return this.root.querySelector( '[data-vgtgmb-results]' );
+	}
+
+	/* ---------------------------------------------------------------- URL state */
+
+	readUrlState() {
+		if ( ! this.features.url_state ) {
+			return;
+		}
+
+		const params = new URLSearchParams( window.location.search );
+		const bounds = ( params.get( 'map_bounds' ) || '' )
+			.split( ',' )
+			.map( Number );
+		const origin = ( params.get( 'map_near' ) || '' )
+			.split( ',' )
+			.map( Number );
+
+		if ( bounds.length === 4 && bounds.every( Number.isFinite ) ) {
+			this.state.bounds = bounds;
+		}
+
+		if ( origin.length === 2 && origin.every( Number.isFinite ) ) {
+			this.state.origin = origin;
+			this.state.originLabel = params.get( 'map_search' ) || '';
+
+			const input = this.searchForm?.querySelector( 'input' );
+
+			if ( input && this.state.originLabel ) {
+				input.value = this.state.originLabel;
+				this.toggleClear( true );
+			}
+		}
+	}
+
+	writeUrlState() {
+		if ( ! this.features.url_state ) {
+			return;
+		}
+
+		const url = new URL( window.location.href );
+		const set = ( key, value ) =>
+			value
+				? url.searchParams.set( key, value )
+				: url.searchParams.delete( key );
+
+		set( 'map_bounds', this.state.bounds?.map( round ).join( ',' ) );
+		set( 'map_near', this.state.origin?.map( round ).join( ',' ) );
+		set( 'map_search', this.state.origin ? this.state.originLabel : '' );
+
+		window.history.replaceState( window.history.state, '', url );
+	}
+
+	/* ---------------------------------------------------------------- Map setup */
+
+	setupMap() {
+		if ( ! this.canvas ) {
+			return;
+		}
+
+		if ( ! this.config.apiKey ) {
+			this.showUnavailable();
+			return;
+		}
+
+		watchAuthFailure( this );
+
+		if ( ! ( 'IntersectionObserver' in window ) ) {
+			this.initMap();
+			return;
+		}
+
+		// Map loads are billed, so wait until the map is nearly on screen.
+		const observer = new window.IntersectionObserver(
+			( entries ) => {
+				if ( entries.some( ( entry ) => entry.isIntersecting ) ) {
+					observer.disconnect();
+					this.initMap();
+				}
+			},
+			{ rootMargin: '300px' }
+		);
+
+		observer.observe( this.canvas );
+	}
+
+	showUnavailable() {
+		this.root.classList.add( 'is-map-unavailable' );
+
+		if ( this.message ) {
+			this.message.textContent = this.strings.mapUnavailable;
+			this.message.hidden = false;
+		}
+	}
+
+	async initMap() {
+		try {
+			await loadGoogleMaps( this.config );
+
+			const [ { Map: GoogleMap, InfoWindow }, markerLib, coreLib ] =
+				await Promise.all( [
+					window.google.maps.importLibrary( 'maps' ),
+					window.google.maps.importLibrary( 'marker' ),
+					window.google.maps.importLibrary( 'core' ),
+				] );
+
+			this.lib = { ...markerLib, ...coreLib, InfoWindow };
+
+			this.map = new GoogleMap( this.canvas, {
+				mapId: this.config.mapId,
+				center: this.config.center,
+				zoom: this.config.zoom,
+				gestureHandling: 'cooperative',
+				disableDefaultUI: true,
+				zoomControl: true,
+				fullscreenControl: true,
+				clickableIcons: false,
+				restriction: {
+					latLngBounds: {
+						north: 85,
+						south: -85,
+						west: -180,
+						east: 180,
+					},
+					strictBounds: false,
+				},
+				...( this.config.mapOptions || {} ),
+			} );
+
+			this.infoWindow = new InfoWindow( {
+				ariaLabel: '',
+				headerDisabled: false,
+			} );
+			this.infoWindow.addListener( 'closeclick', () =>
+				this.restoreFocus()
+			);
+
+			await this.loadMarkers();
+
+			this.map.addListener( 'idle', () => this.onIdle() );
+
+			this.fitInitial();
+
+			this.root.classList.add( 'is-map-ready' );
+			this.dispatch( 'ready', {
+				map: this.map,
+				markers: this.markers,
+				controller: this,
+			} );
+		} catch ( error ) {
+			// eslint-disable-next-line no-console
+			console.error( error );
+			this.showUnavailable();
+		}
+	}
+
+	async loadMarkers() {
+		const url = new URL( this.config.endpoints.markers );
+
+		Object.entries( this.config.query ).forEach( ( [ key, value ] ) => {
+			if ( value !== '' && value !== undefined ) {
+				url.searchParams.set( key, value );
+			}
+		} );
+
+		const response = await window.fetch( url );
+
+		if ( ! response.ok ) {
+			throw new Error( this.strings.loadError );
+		}
+
+		const data = await response.json();
+
+		this.pins = data.pins || [];
+		this.markerData = ( data.markers || [] ).map(
+			( [ id, lat, lng, title, pin, terms ] ) => ( {
+				id,
+				lat,
+				lng,
+				title,
+				pin,
+				terms: terms || [],
+			} )
+		);
+
+		this.markerData.forEach( ( item ) => {
+			const marker = new this.lib.AdvancedMarkerElement( {
+				position: { lat: item.lat, lng: item.lng },
+				title: format( this.strings.marker, item.title ),
+				content: this.createPin( item ),
+				gmpClickable: true,
+			} );
+
+			marker.vgtgmbId = item.id;
+			marker.addListener( 'click', () =>
+				this.select( item.id, { fromMarker: true } )
+			);
+
+			this.markers.set( item.id, marker );
+		} );
+
+		if ( this.features.clustering ) {
+			this.clusterer = new MarkerClusterer( {
+				map: this.map,
+				markers: [],
+				renderer: {
+					render: ( cluster ) => this.renderCluster( cluster ),
+				},
+			} );
+		}
+
+		this.updateMarkers();
+	}
+
+	/**
+	 * Marker content. Pins come from the vgtgmb_marker PHP filter; themes can also set
+	 * window.vgtgmbHooks.marker( item, pin, element ) to return their own element.
+	 *
+	 * @param {Object} item Marker data.
+	 * @return {HTMLElement} Content.
+	 */
+	createPin( item ) {
+		const pin = item.pin >= 0 ? this.pins[ item.pin ] : null;
+		let element;
+
+		if ( pin?.url ) {
+			element = document.createElement( 'img' );
+			element.src = pin.url;
+			element.alt = '';
+			element.width = pin.width || 32;
+			element.height = pin.height || 40;
+		} else {
+			const style = window.getComputedStyle( this.root );
+			const css = ( name ) =>
+				style.getPropertyValue( name ).trim() || undefined;
+			const pinElement = new this.lib.PinElement( {
+				background: pin?.background || css( '--vgtgmb-pin-background' ),
+				borderColor: pin?.borderColor || css( '--vgtgmb-pin-border' ),
+				glyphColor: pin?.glyphColor || css( '--vgtgmb-pin-glyph' ),
+				scale: pin?.scale,
+			} );
+			element = pinElement.element;
+		}
+
+		element.classList.add( 'vgtgmb-pin' );
+
+		if ( pin?.className ) {
+			element.classList.add(
+				...pin.className.split( ' ' ).filter( Boolean )
+			);
+		}
+
+		element.dataset.locationId = item.id;
+
+		return typeof this.hooks.marker === 'function'
+			? this.hooks.marker( item, pin, element ) || element
+			: element;
+	}
+
+	renderCluster( { count, position } ) {
+		const element = document.createElement( 'div' );
+		let size = 'large';
+
+		if ( count < 10 ) {
+			size = 'small';
+		} else if ( count < 100 ) {
+			size = 'medium';
+		}
+
+		element.className = `vgtgmb-cluster is-${ size }`;
+		element.textContent = new Intl.NumberFormat(
+			this.config.language
+		).format( count );
+
+		const content =
+			typeof this.hooks.cluster === 'function'
+				? this.hooks.cluster( count, element ) || element
+				: element;
+
+		return new this.lib.AdvancedMarkerElement( {
+			position,
+			content,
+			title: format(
+				this.strings.cluster,
+				new Intl.NumberFormat( this.config.language ).format( count )
+			),
+			zIndex: 1000 + count,
+			gmpClickable: true,
+		} );
+	}
+
+	/**
+	 * Show markers that match the filters (and FacetWP, when it's driving).
+	 */
+	updateMarkers() {
+		const filters = Object.entries( this.state.filters ).filter(
+			( [ , value ] ) => value
+		);
+		const visible = [];
+
+		this.markerData.forEach( ( item ) => {
+			const matchesFilters = filters.every( ( [ , termId ] ) =>
+				item.terms.includes( Number( termId ) )
+			);
+			const matchesFacets =
+				! this.facetIds || this.facetIds.has( item.id );
+
+			if ( matchesFilters && matchesFacets ) {
+				visible.push( item );
+			}
+		} );
+
+		this.visibleIds = new Set( visible.map( ( item ) => item.id ) );
+
+		const markers = visible.map( ( item ) => this.markers.get( item.id ) );
+
+		if ( this.clusterer ) {
+			this.clusterer.clearMarkers( true );
+			this.clusterer.addMarkers( markers );
+		} else {
+			this.markers.forEach( ( marker, id ) => {
+				marker.map = this.visibleIds.has( id ) ? this.map : null;
+			} );
+		}
+	}
+
+	fitInitial() {
+		if ( this.state.bounds ) {
+			const [ south, west, north, east ] = this.state.bounds;
+			this.map.fitBounds( { south, west, north, east }, 0 );
+			this.ignoreNextIdle = false;
+			return;
+		}
+
+		if ( this.state.origin ) {
+			this.showOrigin();
+			this.fitNearest();
+			return;
+		}
+
+		this.fitAll();
+	}
+
+	fitAll() {
+		const items = this.markerData.filter( ( item ) =>
+			this.visibleIds?.has( item.id )
+		);
+
+		if ( ! items.length ) {
+			this.map.setCenter( this.config.center );
+			this.map.setZoom( this.config.zoom );
+			return;
+		}
+
+		this.fitItems( items );
+	}
+
+	fitItems( items, extra = null ) {
+		if ( items.length === 1 && ! extra ) {
+			this.map.setCenter( { lat: items[ 0 ].lat, lng: items[ 0 ].lng } );
+			this.map.setZoom( this.config.focusZoom );
+			return;
+		}
+
+		const bounds = new this.lib.LatLngBounds();
+
+		items.forEach( ( item ) =>
+			bounds.extend( { lat: item.lat, lng: item.lng } )
+		);
+
+		if ( extra ) {
+			bounds.extend( { lat: extra[ 0 ], lng: extra[ 1 ] } );
+		}
+
+		this.map.fitBounds( bounds, 48 );
+	}
+
+	fitNearest() {
+		const origin = this.state.origin;
+		const items = this.markerData
+			.filter( ( item ) => this.visibleIds?.has( item.id ) )
+			.map( ( item ) => ( {
+				...item,
+				distance: distanceKm( origin, [ item.lat, item.lng ] ),
+			} ) )
+			.sort( ( a, b ) => a.distance - b.distance )
+			.slice( 0, Math.max( 1, this.config.nearestCount ) );
+
+		if ( ! items.length ) {
+			this.map.setCenter( { lat: origin[ 0 ], lng: origin[ 1 ] } );
+			this.map.setZoom( this.config.focusZoom );
+			return;
+		}
+
+		this.fitItems( items, origin );
+	}
+
+	onIdle() {
+		if ( this.ignoreNextIdle ) {
+			this.ignoreNextIdle = false;
+			return;
+		}
+
+		if ( ! this.features.list_follows_map ) {
+			return;
+		}
+
+		const bounds = this.map.getBounds();
+
+		if ( ! bounds ) {
+			return;
+		}
+
+		const ne = bounds.getNorthEast();
+		const sw = bounds.getSouthWest();
+
+		this.state.bounds = [ sw.lat(), sw.lng(), ne.lat(), ne.lng() ];
+		this.state.page = 1;
+		this.refresh();
+	}
+
+	/* ---------------------------------------------------------------- Search */
+
+	bindSearch() {
+		const form = this.searchForm;
+
+		if ( ! form ) {
+			return;
+		}
+
+		const input = form.querySelector( 'input' );
+		const locate = form.querySelector( '[data-vgtgmb-locate]' );
+
+		form.addEventListener( 'submit', ( event ) => {
+			event.preventDefault();
+			this.search( input.value.trim() );
+		} );
+
+		form.addEventListener( 'reset', () => {
+			window.setTimeout( () => this.clearSearch(), 0 );
+		} );
+
+		input.addEventListener( 'input', () =>
+			this.toggleClear( !! input.value )
+		);
+		input.addEventListener( 'keydown', ( event ) => {
+			if ( event.key === 'Escape' && input.value ) {
+				event.preventDefault();
+				form.reset();
+			}
+		} );
+
+		if (
+			locate &&
+			this.features.geolocation &&
+			'geolocation' in navigator
+		) {
+			locate.hidden = false;
+			locate.addEventListener( 'click', () => this.locate() );
+		}
+
+		if ( ! this.features.search ) {
+			form.querySelector( '.vgtgmb-search__label' )?.setAttribute(
+				'hidden',
+				''
+			);
+			input.hidden = true;
+			form.querySelector( '[type="submit"]' ).hidden = true;
+		}
+	}
+
+	toggleClear( show ) {
+		const clear = this.searchForm?.querySelector( '[data-vgtgmb-clear]' );
+
+		if ( clear ) {
+			clear.hidden = ! show;
+		}
+	}
+
+	setSearchError( message ) {
+		const input = this.searchForm?.querySelector( 'input' );
+		const error = this.searchForm?.querySelector( '.vgtgmb-search__error' );
+
+		if ( error ) {
+			error.textContent = message || '';
+		}
+
+		if ( input ) {
+			if ( message ) {
+				input.setAttribute( 'aria-invalid', 'true' );
+			} else {
+				input.removeAttribute( 'aria-invalid' );
+			}
+		}
+	}
+
+	async search( query ) {
+		if ( ! query ) {
+			this.setSearchError( this.strings.searchEmpty );
+			return;
+		}
+
+		this.setSearchError( '' );
+		this.searchController?.abort();
+		this.searchController = new window.AbortController();
+
+		const token = ++this.originToken;
+
+		try {
+			let result = this.searchCache.get( query.toLowerCase() );
+
+			if ( ! result ) {
+				const url = new URL( this.config.endpoints.geocode );
+				url.searchParams.set( 'query', query );
+				url.searchParams.set( 'lang', this.config.language );
+
+				const response = await window.fetch( url, {
+					signal: this.searchController.signal,
+				} );
+
+				if ( token !== this.originToken ) {
+					return;
+				}
+
+				if ( ! response.ok ) {
+					const messages = {
+						404: this.strings.searchNotFound,
+						429: this.strings.searchLimit,
+					};
+					this.setSearchError(
+						messages[ response.status ] || this.strings.searchError
+					);
+					return;
+				}
+
+				result = await response.json();
+				this.searchCache.set( query.toLowerCase(), result );
+			}
+
+			if ( token !== this.originToken ) {
+				return;
+			}
+
+			this.setOrigin( [ result.lat, result.lng ], query );
+		} catch ( error ) {
+			if ( error.name !== 'AbortError' ) {
+				this.setSearchError( this.strings.searchError );
+			}
+		}
+	}
+
+	locate() {
+		this.setSearchError( '' );
+		this.announce( this.strings.locating );
+		this.searchController?.abort();
+
+		const token = ++this.originToken;
+
+		navigator.geolocation.getCurrentPosition(
+			( position ) => {
+				if ( token !== this.originToken ) {
+					return;
+				}
+
+				const input = this.searchForm?.querySelector( 'input' );
+
+				if ( input ) {
+					input.value = '';
+				}
+
+				this.toggleClear( true );
+				this.setOrigin(
+					[ position.coords.latitude, position.coords.longitude ],
+					this.strings.nearYou
+				);
+			},
+			( error ) => {
+				if ( token !== this.originToken ) {
+					return;
+				}
+
+				this.setSearchError(
+					error.code === error.PERMISSION_DENIED
+						? this.strings.locationDenied
+						: this.strings.locationFailed
+				);
+			},
+			{ maximumAge: 600000, timeout: 10000 }
+		);
+	}
+
+	setOrigin( origin, label ) {
+		this.state.origin = origin;
+		this.state.originLabel = label;
+		this.state.page = 1;
+		this.toggleClear( true );
+
+		if ( this.map ) {
+			this.showOrigin();
+			// The fit fires idle, which sets the area and refreshes results when the list follows the map.
+			this.fitNearest();
+
+			if ( ! this.features.list_follows_map ) {
+				this.refresh();
+			}
+		} else {
+			this.state.bounds = null;
+			this.refresh();
+		}
+	}
+
+	showOrigin() {
+		if ( ! this.map || ! this.state.origin ) {
+			return;
+		}
+
+		const element = document.createElement( 'div' );
+		element.className = 'vgtgmb-origin';
+
+		if ( this.originMarker ) {
+			this.originMarker.map = null;
+		}
+
+		this.originMarker = new this.lib.AdvancedMarkerElement( {
+			map: this.map,
+			position: {
+				lat: this.state.origin[ 0 ],
+				lng: this.state.origin[ 1 ],
+			},
+			content: element,
+			title: this.state.originLabel || this.strings.searchOrigin,
+			zIndex: 2000,
+		} );
+	}
+
+	clearSearch() {
+		// Drop any search or geolocation still in flight so it can't bring the origin back.
+		this.searchController?.abort();
+		this.originToken++;
+
+		this.setSearchError( '' );
+		this.toggleClear( false );
+		this.state.origin = null;
+		this.state.originLabel = '';
+		this.state.page = 1;
+
+		if ( this.originMarker ) {
+			this.originMarker.map = null;
+			this.originMarker = null;
+		}
+
+		if ( this.map ) {
+			this.fitAll();
+
+			if ( ! this.features.list_follows_map ) {
+				this.refresh();
+			}
+		} else {
+			this.refresh();
+		}
+	}
+
+	/* ---------------------------------------------------------------- Filters */
+
+	bindFilters() {
+		const form = this.filtersForm;
+
+		if ( ! form ) {
+			return;
+		}
+
+		form.addEventListener( 'change', () => this.applyFilters() );
+		form.addEventListener( 'reset', () =>
+			window.setTimeout( () => this.applyFilters(), 0 )
+		);
+		form.addEventListener( 'submit', ( event ) => event.preventDefault() );
+	}
+
+	applyFilters() {
+		const filters = {};
+
+		this.filtersForm
+			.querySelectorAll( '[data-vgtgmb-filter]' )
+			.forEach( ( select ) => {
+				filters[ select.dataset.vgtgmbFilter ] = select.value;
+			} );
+
+		this.state.filters = filters;
+		this.state.page = 1;
+
+		if ( this.map ) {
+			this.updateMarkers();
+		}
+
+		this.refresh();
+	}
+
+	/* ---------------------------------------------------------------- Results */
+
+	bindResults() {
+		this.root.addEventListener( 'click', ( event ) => {
+			const page = event.target.closest( '[data-vgtgmb-page]' );
+
+			if ( page && ! page.disabled && this.results?.contains( page ) ) {
+				this.state.page = parseInt( page.dataset.vgtgmbPage, 10 ) || 1;
+				this.refresh( { focusList: true } );
+				return;
+			}
+
+			const show = event.target.closest( '[data-vgtgmb-show]' );
+
+			if ( show ) {
+				this.select( parseInt( show.dataset.vgtgmbShow, 10 ), {
+					pan: true,
+					returnFocus: show,
+				} );
+			}
+		} );
+
+		const highlight = ( event, on ) => {
+			const card = event.target.closest?.( '[data-location-id]' );
+
+			if ( card && this.results?.contains( card ) ) {
+				this.highlight( parseInt( card.dataset.locationId, 10 ), on );
+			}
+		};
+
+		this.root.addEventListener( 'mouseover', ( event ) =>
+			highlight( event, true )
+		);
+		this.root.addEventListener( 'mouseout', ( event ) =>
+			highlight( event, false )
+		);
+		this.root.addEventListener( 'focusin', ( event ) =>
+			highlight( event, true )
+		);
+		this.root.addEventListener( 'focusout', ( event ) =>
+			highlight( event, false )
+		);
+	}
+
+	highlight( id, on ) {
+		const marker = this.markers.get( id );
+
+		marker?.content?.classList.toggle( 'is-highlighted', on );
+
+		if ( marker ) {
+			marker.zIndex = on ? 3000 : null;
+		}
+	}
+
+	async refresh( { focusList = false } = {} ) {
+		this.writeUrlState();
+
+		if ( this.config.facetwp ) {
+			this.refreshFacetWP();
+			return;
+		}
+
+		const results = this.results;
+
+		if ( ! results ) {
+			return;
+		}
+
+		this.resultsRequest?.abort();
+
+		const request = new window.AbortController();
+
+		this.resultsRequest = request;
+
+		const url = new URL( this.config.endpoints.results );
+		const query = { ...this.config.query };
+		const filters = Object.fromEntries(
+			Object.entries( this.state.filters )
+				.filter( ( [ , value ] ) => value )
+				.map( ( [ taxonomy, value ] ) => [
+					taxonomy,
+					[ Number( value ) ],
+				] )
+		);
+
+		delete query.v;
+
+		Object.entries( {
+			...query,
+			filters: Object.keys( filters ).length
+				? JSON.stringify( filters )
+				: '',
+			bounds: this.state.bounds?.join( ',' ) || '',
+			origin: this.state.origin?.join( ',' ) || '',
+			page: this.state.page,
+			heading: this.resultsWrapper?.dataset.vgtgmbHeading || 'h3',
+			units: this.config.units,
+			features: Object.entries( this.features )
+				.filter( ( [ , on ] ) => ! on )
+				.map( ( [ key ] ) => key )
+				.join( ',' ),
+		} ).forEach( ( [ key, value ] ) => {
+			if ( value !== '' && value !== undefined && value !== null ) {
+				url.searchParams.set( key, value );
+			}
+		} );
+
+		this.root.classList.add( 'is-loading' );
+		results.setAttribute( 'aria-busy', 'true' );
+
+		try {
+			const response = await window.fetch( url, {
+				signal: request.signal,
+			} );
+
+			if ( ! response.ok ) {
+				throw new Error( response.statusText );
+			}
+
+			const data = await response.json();
+
+			results.innerHTML = data.html;
+			this.afterRender( results );
+			this.announce( data.status );
+
+			if ( focusList ) {
+				this.focusResults();
+			}
+
+			this.dispatch( 'update', {
+				ids: data.ids,
+				total: data.total,
+				bounds: this.state.bounds,
+				origin: this.state.origin,
+			} );
+		} catch ( error ) {
+			if ( error.name !== 'AbortError' ) {
+				this.announce( this.strings.loadError );
+			}
+		} finally {
+			// A newer request owns the loading state.
+			if ( this.resultsRequest === request ) {
+				this.root.classList.remove( 'is-loading' );
+				results.removeAttribute( 'aria-busy' );
+			}
+		}
+	}
+
+	/**
+	 * Carry selection over to freshly rendered cards and drop highlights from the old ones.
+	 *
+	 * @param {HTMLElement} results Results container.
+	 */
+	afterRender( results ) {
+		this.markers.forEach( ( marker, id ) => {
+			if ( marker.content?.classList?.contains( 'is-highlighted' ) ) {
+				this.highlight( id, false );
+			}
+		} );
+
+		if ( this.selectedId !== null ) {
+			results
+				.querySelector(
+					`.vgtgmb-card[data-location-id="${ this.selectedId }"]`
+				)
+				?.classList.add( 'is-selected' );
+		}
+	}
+
+	focusResults() {
+		const target = this.status || this.results;
+
+		if ( ! target ) {
+			return;
+		}
+
+		target.setAttribute( 'tabindex', '-1' );
+		target.focus( { preventScroll: true } );
+		target.scrollIntoView( {
+			block: 'start',
+			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+		} );
+	}
+
+	/**
+	 * Update the live region after the map settles, so panning doesn't flood screen readers.
+	 *
+	 * @param {string} text Status text.
+	 */
+	announce( text ) {
+		if ( ! this.status ) {
+			return;
+		}
+
+		window.clearTimeout( this.statusTimer );
+		this.statusTimer = window.setTimeout( () => {
+			this.status.textContent = text || '';
+		}, 400 );
+	}
+
+	/* ---------------------------------------------------------------- Selection */
+
+	async select(
+		id,
+		{ pan = false, fromMarker = false, returnFocus = null } = {}
+	) {
+		const marker = this.markers.get( id );
+
+		this.selectedId = id;
+		this.returnFocus =
+			returnFocus || ( fromMarker ? marker?.content : null );
+
+		if ( ! this.map || ! marker ) {
+			return;
+		}
+
+		if ( pan ) {
+			this.map.panTo( marker.position );
+
+			if ( this.map.getZoom() < this.config.focusZoom ) {
+				this.map.setZoom( this.config.focusZoom );
+			}
+		}
+
+		if ( this.features.info_window ) {
+			const content = await this.getCardContent( id );
+
+			// A later selection won while the card loaded.
+			if ( this.selectedId !== id ) {
+				return;
+			}
+
+			if ( content ) {
+				const heading = content.querySelector( '.vgtgmb-card__title' );
+				const header = document.createElement( 'strong' );
+
+				header.className = 'vgtgmb-info__title';
+				header.textContent = heading?.textContent.trim() || '';
+				heading?.remove();
+				content.querySelector( '.vgtgmb-card__show' )?.remove();
+				content.classList.add( 'vgtgmb-info' );
+
+				this.infoWindow.setHeaderContent( header );
+				this.infoWindow.setContent( content );
+				this.infoWindow.setOptions( { ariaLabel: header.textContent } );
+				this.infoWindow.open( {
+					anchor: marker,
+					map: this.map,
+					shouldFocus: true,
+				} );
+			}
+		}
+
+		this.scrollToCard( id );
+		this.dispatch( 'select', { id, marker } );
+	}
+
+	async getCardContent( id ) {
+		const card = this.results?.querySelector(
+			`.vgtgmb-card[data-location-id="${ id }"]`
+		);
+
+		if ( card ) {
+			return card.cloneNode( true );
+		}
+
+		const url = new URL( this.config.endpoints.results );
+
+		[ 'source', 'post_types', 'lang' ].forEach( ( key ) => {
+			if ( this.config.query[ key ] ) {
+				url.searchParams.set( key, this.config.query[ key ] );
+			}
+		} );
+		url.searchParams.set( 'ids', id );
+		url.searchParams.set( 'units', this.config.units );
+
+		if ( this.state.origin ) {
+			url.searchParams.set( 'origin', this.state.origin.join( ',' ) );
+		}
+
+		try {
+			const response = await window.fetch( url );
+			const data = await response.json();
+			const wrapper = document.createElement( 'div' );
+
+			wrapper.innerHTML = data.html;
+
+			return wrapper.querySelector( '.vgtgmb-card' );
+		} catch {
+			return null;
+		}
+	}
+
+	scrollToCard( id ) {
+		const card = this.results?.querySelector(
+			`.vgtgmb-card[data-location-id="${ id }"]`
+		);
+
+		this.results
+			?.querySelectorAll( '.vgtgmb-card.is-selected' )
+			.forEach( ( item ) => item.classList.remove( 'is-selected' ) );
+
+		if ( ! card ) {
+			return;
+		}
+
+		card.classList.add( 'is-selected' );
+
+		const list = card.closest( '.vgtgmb-results' );
+
+		if ( list && list.scrollHeight > list.clientHeight ) {
+			list.scrollTo( {
+				top: card.offsetTop - list.offsetTop,
+				behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+			} );
+		}
+	}
+
+	restoreFocus() {
+		let target = this.returnFocus;
+
+		// Results may have re-rendered since, replacing the button that opened the window.
+		if ( target && ! target.isConnected && this.selectedId !== null ) {
+			target = this.results?.querySelector(
+				`[data-vgtgmb-show="${ this.selectedId }"]`
+			);
+		}
+
+		target?.focus?.();
+		this.returnFocus = null;
+	}
+
+	/* ---------------------------------------------------------------- FacetWP */
+
+	bindFacetWP() {
+		if ( ! this.config.facetwp ) {
+			return;
+		}
+
+		document.addEventListener( 'facetwp-loaded', () => {
+			const settings =
+				window.FWP?.settings?.[ this.config.facetwp.facet ];
+
+			this.facetIds = settings?.ids ? new Set( settings.ids ) : null;
+
+			if ( this.map ) {
+				this.updateMarkers();
+			}
+
+			this.dispatch( 'update', {
+				ids: settings?.ids || [],
+				total: settings?.total || 0,
+				bounds: this.state.bounds,
+				origin: this.state.origin,
+			} );
+		} );
+	}
+
+	refreshFacetWP() {
+		const FWP = window.FWP;
+
+		if ( ! FWP?.refresh ) {
+			return;
+		}
+
+		FWP.extras = FWP.extras || {};
+		FWP.extras[ this.config.facetwp.facet ] = {
+			bounds: this.state.bounds?.join( ',' ) || '',
+			origin: this.state.origin?.join( ',' ) || '',
+		};
+		FWP.soft_refresh = true;
+		FWP.refresh();
+	}
+
+	/* ---------------------------------------------------------------- Events */
+
+	dispatch( name, detail ) {
+		this.root.dispatchEvent(
+			new window.CustomEvent( `vgtgmb:${ name }`, {
+				detail,
+				bubbles: true,
+			} )
+		);
+	}
+}
+
+document
+	.querySelectorAll( '[data-vgtgmb-map]' )
+	.forEach( ( root ) => new LocationMap( root ) );

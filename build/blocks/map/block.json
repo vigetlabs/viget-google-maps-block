@@ -1,0 +1,117 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "viget-maps/map",
+  "version": "1.0.0",
+  "title": "Map",
+  "category": "widgets",
+  "icon": "location-alt",
+  "description": "A Google Map of locations with search, filters and a results list.",
+  "keywords": [
+    "google",
+    "map",
+    "locations",
+    "store locator",
+    "directory"
+  ],
+  "textdomain": "viget-google-maps-block",
+  "attributes": {
+    "source": {
+      "type": "string",
+      "default": ""
+    },
+    "postTypes": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "taxQuery": {
+      "type": "object",
+      "default": {}
+    },
+    "filterTaxonomies": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "features": {
+      "type": "object",
+      "default": {}
+    },
+    "perPage": {
+      "type": "number",
+      "default": 10
+    },
+    "units": {
+      "type": "string",
+      "default": ""
+    },
+    "nearestCount": {
+      "type": "number",
+      "default": 5
+    },
+    "focusZoom": {
+      "type": "number",
+      "default": 12
+    },
+    "zoom": {
+      "type": "number",
+      "default": 4
+    },
+    "center": {
+      "type": "object",
+      "default": {
+        "lat": 39.5,
+        "lng": -98.35
+      }
+    },
+    "useFacetWP": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "providesContext": {
+    "viget-maps/source": "source",
+    "viget-maps/postTypes": "postTypes",
+    "viget-maps/taxQuery": "taxQuery",
+    "viget-maps/filterTaxonomies": "filterTaxonomies",
+    "viget-maps/features": "features",
+    "viget-maps/perPage": "perPage",
+    "viget-maps/units": "units",
+    "viget-maps/useFacetWP": "useFacetWP"
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "layout": {
+      "allowSwitching": false,
+      "allowInheriting": false,
+      "default": {
+        "type": "flex",
+        "orientation": "vertical"
+      }
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScriptModule": "file:./view.js",
+  "render": "file:./render.php"
+}

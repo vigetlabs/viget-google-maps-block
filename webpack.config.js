@@ -14,7 +14,10 @@ module.exports = [
 		...scriptConfig,
 		entry: async () => ( {
 			...( await scriptConfig.entry() ),
-			'editor/index': path.resolve( process.cwd(), 'src/editor/index.js' ),
+			'editor/index': path.resolve(
+				process.cwd(),
+				'src/editor/index.js'
+			),
 		} ),
 		plugins: [ ...scriptConfig.plugins, new RemoveEmptyScriptsPlugin() ],
 	},

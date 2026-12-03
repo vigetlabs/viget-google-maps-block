@@ -114,3 +114,8 @@ jobs:
 
       - name: Run PHPUnit
         run: npm test
+
+      - name: Check the POT file is current
+        run: |
+          npm run update-pot
+          git diff --quiet -I 'POT-Creation-Date' -I 'X-Generator' -- languages || (echo "::error::languages/viget-google-maps-block.pot is out of date. Run npm run update-pot and commit the result." && exit 1)

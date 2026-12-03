@@ -1,0 +1,395 @@
+<?php
+/**
+ * Index, results and REST tests.
+ *
+ * @package Viget\GoogleMapsBlock
+ */
+
+use Viget\GoogleMapsBlock\Location;
+use Viget\GoogleMapsBlock\Map;
+
+/**
+ * Index, results and REST tests.
+ */
+class ResultsTest extends VGTGMB_TestCase {
+
+	/**
+	 * Pins and areas used by most tests.
+	 *
+	 * @var array
+	 */
+	private array $ids = [];
+
+	/**
+	 * Create two pins and one city area.
+	 */
+	public function set_up() {
+		parent::set_up();
+
+		$this->ids['zulu']  = $this->create_location(
+			[
+				'region' => 'OH',
+				'lat'    => '41.0',
+				'lng'    => '-81.5',
+			],
+			'Zulu'
+		);
+		$this->ids['alpha'] = $this->create_location(
+			[
+				'region' => 'OH',
+				'lat'    => '39.9',
+				'lng'    => '-83.0',
+			],
+			'Alpha'
+		);
+
+		$this->nominatim_area( 41.0, -81.6, 41.2, -81.4 );
+		$this->ids['area'] = $this->create_location(
+			[
+				'street' => 'PO Box 1',
+				'city'   => 'Akron',
+				'region' => 'OH',
+			],
+			'Area'
+		);
+
+		$this->process_changes();
+	}
+
+	/**
+	 * Run a results query.
+	 *
+	 * @param array $args Args.
+	 *
+	 * @return array
+	 */
+	private function results( array $args = [] ): array {
+		return vgtgmb()->sources->get()->get_results( $args + [ 'per_page' => 10 ] );
+	}
+
+	/**
+	 * Without a map area, everything is listed: pins by name, then areas.
+	 */
+	public function test_default_order(): void {
+		$this->assertSame( [ $this->ids['alpha'], $this->ids['zulu'], $this->ids['area'] ], $this->results()['ids'] );
+	}
+
+	/**
+	 * A map area limits pins, and areas overlapping it come last.
+	 */
+	public function test_bounds(): void {
+		$result = $this->results( [ 'bounds' => [ 40.9, -81.7, 41.3, -81.3 ] ] );
+
+		$this->assertSame( [ $this->ids['zulu'], $this->ids['area'] ], $result['ids'] );
+		$this->assertSame( 1, $result['points'] );
+		$this->assertSame( 1, $result['areas'] );
+
+		$far = $this->results( [ 'bounds' => [ 30.0, -100.0, 31.0, -99.0 ] ] );
+		$this->assertSame( 0, $far['total'] );
+	}
+
+	/**
+	 * An origin sorts pins by distance, still ahead of areas.
+	 */
+	public function test_origin(): void {
+		$result = $this->results( [ 'origin' => [ 39.95, -83.0 ] ] );
+
+		$this->assertSame( [ $this->ids['alpha'], $this->ids['zulu'], $this->ids['area'] ], $result['ids'] );
+		$this->assertLessThan( 10, $result['distances'][ $this->ids['alpha'] ] );
+	}
+
+	/**
+	 * Markers only include pins.
+	 */
+	public function test_markers(): void {
+		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
+
+		$this->assertCount( 2, $markers['markers'] );
+		$this->assertSame( -1, $markers['markers'][0][4] );
+	}
+
+	/**
+	 * The marker filter receives location details and pins are de-duplicated.
+	 */
+	public function test_marker_filter(): void {
+		add_filter(
+			'vgtgmb_marker',
+			static fn( $pin, $marker ) => 'Zulu' === $marker['title'] ? [ 'background' => '#0C0C2D' ] : $pin,
+			10,
+			2
+		);
+
+		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
+
+		$this->assertSame( [ [ 'background' => '#0C0C2D' ] ], $markers['pins'] );
+	}
+
+	/**
+	 * Taxonomy filters narrow results.
+	 */
+	public function test_tax_filter(): void {
+		$term = self::factory()->term->create( [ 'taxonomy' => 'vgtgmb_location_type' ] );
+		wp_set_object_terms( $this->ids['zulu'], [ $term ], 'vgtgmb_location_type' );
+
+		$result = $this->results( [ 'tax' => [ 'vgtgmb_location_type' => [ $term ] ] ] );
+
+		$this->assertSame( [ $this->ids['zulu'] ], $result['ids'] );
+	}
+
+	/**
+	 * Drafts and trashed posts leave the index.
+	 */
+	public function test_unpublish_removes_from_index(): void {
+		wp_update_post(
+			[
+				'ID'          => $this->ids['zulu'],
+				'post_status' => 'draft',
+			]
+		);
+
+		$this->assertNull( vgtgmb()->index->get_row( $this->ids['zulu'] ) );
+
+		wp_update_post(
+			[
+				'ID'            => $this->ids['area'],
+				'post_password' => 'secret',
+			]
+		);
+		$this->assertNull( vgtgmb()->index->get_row( $this->ids['area'] ), 'Password-protected posts stay private.' );
+
+		wp_trash_post( $this->ids['alpha'] );
+		$this->assertNull( vgtgmb()->index->get_row( $this->ids['alpha'] ) );
+	}
+
+	/**
+	 * Turning the location post type off and on again restores its index rows.
+	 */
+	public function test_reenabled_post_type_is_reindexed(): void {
+		$this->set_settings(
+			[
+				'server_key'    => 'test-key',
+				'location_type' => false,
+			]
+		);
+		$this->assertNull( vgtgmb()->index->get_row( $this->ids['zulu'] ) );
+
+		$this->set_settings(
+			[
+				'server_key'    => 'test-key',
+				'location_type' => true,
+			]
+		);
+
+		$this->assertNotNull( vgtgmb()->index->get_row( $this->ids['zulu'] ) );
+		$this->assertNotNull( vgtgmb()->index->get_row( $this->ids['area'] ) );
+	}
+
+	/**
+	 * Renaming a location invalidates cached marker titles.
+	 */
+	public function test_rename_bumps_cache_version(): void {
+		$version = \Viget\GoogleMapsBlock\Index::cache_version();
+
+		// The version is bumped once per request, so allow another bump.
+		( function () {
+			$this->bumped = false;
+		} )->call( vgtgmb()->index );
+
+		wp_update_post(
+			[
+				'ID'         => $this->ids['zulu'],
+				'post_title' => 'Zulu Renamed',
+			]
+		);
+
+		$this->assertNotSame( $version, \Viget\GoogleMapsBlock\Index::cache_version() );
+	}
+
+	/**
+	 * Unknown taxonomies and sources don't change the markers query args.
+	 */
+	public function test_query_args_normalized(): void {
+		$plain = new WP_REST_Request( 'GET', '/vgtgmb/v1/markers' );
+		$noisy = new WP_REST_Request( 'GET', '/vgtgmb/v1/markers' );
+		$noisy->set_param( 'filter_tax', 'nope1,nope2' );
+		$noisy->set_param( 'source', 'nope' );
+
+		$this->assertSame( \Viget\GoogleMapsBlock\REST::query_args( $plain ), \Viget\GoogleMapsBlock\REST::query_args( $noisy ) );
+	}
+
+	/**
+	 * GET /results renders cards and status.
+	 */
+	public function test_rest_results(): void {
+		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/results' );
+		$request->set_param( 'bounds', '40.9,-81.7,41.3,-81.3' );
+
+		$response = rest_do_request( $request );
+		$data     = $response->get_data();
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 2, $data['total'] );
+		$this->assertStringContainsString( 'Zulu', $data['html'] );
+		$this->assertStringContainsString( 'Also serving this area', $data['html'] );
+		$this->assertSame( '2 locations', $data['status'] );
+	}
+
+	/**
+	 * GET /results ignores post types that aren't map post types.
+	 */
+	public function test_rest_rejects_other_post_types(): void {
+		self::factory()->post->create( [ 'post_title' => 'Secret' ] );
+
+		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/results' );
+		$request->set_param( 'post_types', 'post' );
+
+		$data = rest_do_request( $request )->get_data();
+
+		$this->assertStringNotContainsString( 'Secret', $data['html'] );
+		$this->assertSame( 3, $data['total'] );
+	}
+
+	/**
+	 * GET /markers is cacheable and has no nonce.
+	 */
+	public function test_rest_markers(): void {
+		$response = rest_do_request( new WP_REST_Request( 'GET', '/vgtgmb/v1/markers' ) );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertCount( 2, $response->get_data()['markers'] );
+		$this->assertStringContainsString( 'public', $response->get_headers()['Cache-Control'] );
+	}
+
+	/**
+	 * GET /geocode returns coordinates and caches them.
+	 */
+	public function test_rest_geocode(): void {
+		$this->google_point( 41.08, -81.51 );
+
+		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$request->set_param( 'query', 'Akron' );
+
+		$this->assertSame( 41.08, rest_do_request( $request )->get_data()['lat'] );
+
+		$this->requests = [];
+		rest_do_request( $request );
+		$this->assertEmpty( $this->requests, 'Second search is cached.' );
+	}
+
+	/**
+	 * GET /geocode rate limits per visitor.
+	 */
+	public function test_rest_geocode_rate_limit(): void {
+		add_filter( 'vgtgmb_search_rate_limit', static fn() => 1 );
+		$this->google_point( 41.08, -81.51 );
+
+		$first = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$first->set_param( 'query', 'One' );
+		rest_do_request( $first );
+
+		$second = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$second->set_param( 'query', 'Two' );
+
+		$this->assertSame( 429, rest_do_request( $second )->get_status() );
+	}
+
+	/**
+	 * Visitor searches stop at their own budget and leave the rest for background geocoding.
+	 */
+	public function test_search_budget(): void {
+		$this->set_settings(
+			[
+				'server_key'  => 'test-key',
+				'daily_limit' => 5,
+			]
+		);
+		$this->google_point( 41.08, -81.51 );
+
+		$request = new WP_REST_Request( 'GET', '/vgtgmb/v1/geocode' );
+		$request->set_param( 'query', 'One' );
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+
+		$request->set_param( 'query', 'Two' );
+		$this->assertSame( 503, rest_do_request( $request )->get_status() );
+
+		$this->assertFalse( vgtgmb()->geocoder->limit_reached() );
+	}
+
+	/**
+	 * Blocks can turn features off, but not on.
+	 */
+	public function test_feature_overrides(): void {
+		$this->set_settings(
+			[
+				'features' => [
+					'clustering' => false,
+					'search'     => true,
+				],
+			]
+		);
+
+		$features = Map::features(
+			[
+				'clustering' => true,
+				'search'     => false,
+			]
+		);
+
+		$this->assertFalse( $features['clustering'] );
+		$this->assertFalse( $features['search'] );
+	}
+
+	/**
+	 * Map config never includes the server key.
+	 */
+	public function test_config_has_no_server_key(): void {
+		$this->set_settings(
+			[
+				'browser_key' => 'browser-key',
+				'server_key'  => 'secret-server-key',
+			]
+		);
+
+		$config = wp_json_encode( Map::get_config( Map::normalize_attributes( [] ) ) );
+
+		$this->assertStringContainsString( 'browser-key', $config );
+		$this->assertStringNotContainsString( 'secret-server-key', $config );
+		$this->assertStringContainsString( 'DEMO_MAP_ID', $config );
+	}
+
+	/**
+	 * Theme templates override plugin templates.
+	 */
+	public function test_template_override(): void {
+		$theme = get_temp_dir() . 'vgtgmb-theme';
+		$dir   = $theme . '/viget-google-maps-block';
+		wp_mkdir_p( $dir );
+		add_filter( 'stylesheet_directory', static fn() => $theme );
+		file_put_contents( $dir . '/location-card.php', "<?php\n/**\n * @version 0.9.0\n */\necho 'THEME CARD';" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Test fixture.
+
+		$html     = vgtgmb()->templates->get_html(
+			'results',
+			[
+				'locations' => [ vgtgmb()->sources->get()->get_location( $this->ids['zulu'] ) + [ 'distance' => null ] ],
+				'total'     => 1,
+				'points'    => 1,
+				'areas'     => 0,
+				'page'      => 1,
+				'pages'     => 1,
+				'per_page'  => 10,
+				'has_query' => false,
+				'features'  => Map::features(),
+				'units'     => 'mi',
+				'heading'   => 'h3',
+			]
+		);
+		$outdated = vgtgmb()->templates->get_outdated();
+
+		unlink( $dir . '/location-card.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Test fixture.
+		rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Test fixture.
+		rmdir( $theme ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Test fixture.
+
+		$this->assertStringContainsString( 'THEME CARD', $html );
+		$this->assertSame( 'location-card', $outdated[0]['name'] );
+	}
+}

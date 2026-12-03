@@ -60,5 +60,8 @@ Follow `.github/PULL_REQUEST_TEMPLATE.md`. Fill in every section rather than lea
 - `update-pot` scans `build/` so JS strings are included. Rebuild before regenerating the POT.
 - The server key must never reach the browser. Only the browser key and Map ID go into block config.
 - Google's terms allow caching geocoded coordinates for 30 days. Place IDs can be kept. Don't remove the refresh TTL.
-- Region bounds come from OpenStreetMap (Nominatim) and Natural Earth, not Google - Google's terms bar point-in-polygon use of its data.
+- City and state bounds come from OpenStreetMap (Nominatim), not Google - Google's terms bar point-in-polygon use of its data.
+- Quota and access errors pause a provider and defer the location. Don't fall back to a less precise result on those.
+- Template `@version` is parsed directly. `get_file_data()` only reads `Version:` headers.
+- The map view script is a script module, which can't load JSON translations. Its strings go through `Map::get_strings()` in the block config.
 - Nothing IAFF- or client-specific belongs here. Client code goes in the theme or a client plugin through the documented hooks.

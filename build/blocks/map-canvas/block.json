@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "viget-maps/map-canvas",
+  "version": "1.0.0",
+  "title": "Map Canvas",
+  "category": "widgets",
+  "icon": "location-alt",
+  "description": "The map itself.",
+  "ancestor": [
+    "viget-maps/map"
+  ],
+  "textdomain": "viget-google-maps-block",
+  "attributes": {
+    "height": {
+      "type": "string",
+      "default": "560px"
+    },
+    "label": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "usesContext": [
+    "viget-maps/source",
+    "viget-maps/postTypes",
+    "viget-maps/taxQuery",
+    "viget-maps/filterTaxonomies",
+    "viget-maps/features",
+    "viget-maps/perPage",
+    "viget-maps/units",
+    "viget-maps/useFacetWP"
+  ],
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

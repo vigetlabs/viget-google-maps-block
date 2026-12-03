@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "viget-maps/map-search",
+	"version": "1.0.0",
+	"title": "Map Search",
+	"category": "widgets",
+	"icon": "search",
+	"description": "Search by place, or use the visitor's location.",
+	"ancestor": [ "viget-maps/map" ],
+	"textdomain": "viget-google-maps-block",
+	"attributes": {
+		"label": { "type": "string", "default": "" },
+		"placeholder": { "type": "string", "default": "" },
+		"buttonText": { "type": "string", "default": "" },
+		"showLabel": { "type": "boolean", "default": true }
+	},
+	"usesContext": [
+		"viget-maps/source",
+		"viget-maps/postTypes",
+		"viget-maps/taxQuery",
+		"viget-maps/filterTaxonomies",
+		"viget-maps/features",
+		"viget-maps/perPage",
+		"viget-maps/units",
+		"viget-maps/useFacetWP"
+	],
+	"supports": {
+		"html": false,
+		"spacing": { "margin": true },
+		"typography": { "fontSize": true }
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

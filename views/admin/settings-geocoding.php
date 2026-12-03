@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $numbers = [
 	'daily_limit'      => [
 		'label'       => __( 'Daily request limit', 'viget-google-maps-block' ),
-		'description' => __( 'Across all providers, including visitor searches. 0 for no limit.', 'viget-google-maps-block' ),
+		'description' => __( 'Across all providers. Visitor searches can use up to a fifth of it, so they can’t stall background geocoding. 0 for no limit.', 'viget-google-maps-block' ),
 	],
 	'batch_size'       => [
 		'label'       => __( 'Batch size', 'viget-google-maps-block' ),

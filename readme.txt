@@ -25,4 +25,40 @@ Google Maps blocks for any post type: background geocoding, clustering, search, 
 2. Activate it.
 3. Add your API keys and Map ID under **Settings → Google Maps**, or define `VGTGMB_BROWSER_KEY`, `VGTGMB_SERVER_KEY` and `VGTGMB_MAP_ID`.
 
+== Frequently Asked Questions ==
+
+= Which Google APIs do I need? =
+
+The browser key needs the Maps JavaScript API, plus Places API (New) for address autocomplete in the editor. Restrict it to your domains. The server key needs the Geocoding API. Restrict it by IP if your host allows it.
+
+= What happens to locations without a street address? =
+
+PO boxes and locations with only a city get that city's boundary. Locations with only a state or province get the state's boundary. They don't get a pin, but they're listed after pinned results whenever the map overlaps their boundary. Locations without a state or province aren't shown.
+
+= How long are coordinates kept? =
+
+Google's terms allow caching geocoded coordinates for 30 days, so they're refreshed in the background after that. Place IDs and coordinates you enter by hand are kept.
+
+== External services ==
+
+This plugin connects to:
+
+* **Google Maps Platform** (Maps JavaScript API, Geocoding API, Places API). The map loads from Google in the visitor's browser. Addresses are sent from your server for geocoding, and search terms when visitors search. [Terms](https://cloud.google.com/maps-platform/terms), [Privacy](https://policies.google.com/privacy).
+* **OpenStreetMap Nominatim**, for city and state/province boundaries and as a backup geocoder. Addresses are sent from your server. Data © OpenStreetMap contributors, ODbL. [Usage policy](https://operations.osmfoundation.org/policies/nominatim/), [Privacy](https://osmfoundation.org/wiki/Privacy_Policy).
+
+"Use my location" runs in the visitor's browser. Their position isn't sent to your server or stored.
+
 == Changelog ==
+
+= 1.0.0 =
+* Initial release.
+* Map, Map Canvas, Map Search, Map Filters and Map Results blocks.
+* Built-in Locations post type and Location Type taxonomy, or any post type with mapped meta.
+* Background geocoding with Google and Nominatim, a queue, provider pauses, a daily limit and 30-day refresh.
+* City and state/province boundaries for PO boxes and partial addresses. Shown in results after pinned locations.
+* Manual latitude/longitude overrides.
+* Clustering, search, "use my location", distance sorting, directions links, info windows and URL state. Each can be turned off site-wide or per map.
+* Optional FacetWP integration.
+* Theme template overrides with Site Health version checks.
+* REST API, WP-CLI commands, JavaScript events and marker hooks.
+* Translation-ready, WPML config included.

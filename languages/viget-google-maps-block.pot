@@ -1,0 +1,1345 @@
+# Copyright (C) 2026 Viget
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-03T02:07:17+00:00\n"
+"Project-Id-Version: Viget Google Maps Block 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
+"X-Domain: viget-google-maps-block\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: viget-google-maps-block.php:3
+msgid "Viget Google Maps Block"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: viget-google-maps-block.php:4
+msgid "https://github.com/vigetlabs/viget-google-maps-block"
+msgstr ""
+
+#. Description of the plugin
+#: viget-google-maps-block.php:5
+msgid "Google Maps blocks for any post type: background geocoding, clustering, search, \"near me\" and an accessible results list. FacetWP optional."
+msgstr ""
+
+#. Author of the plugin
+#: viget-google-maps-block.php:9
+msgid "Viget"
+msgstr ""
+
+#. Author URI of the plugin
+#: viget-google-maps-block.php:10
+msgid "https://www.viget.com/"
+msgstr ""
+
+#: build/blocks/map-canvas/render.php:34
+msgid "Map of locations"
+msgstr ""
+
+#. translators: %s: taxonomy name, plural.
+#: build/blocks/map-filters/render.php:45
+#, php-format
+msgid "All %s"
+msgstr ""
+
+#: build/blocks/map-search/render.php:29
+#: build/blocks/map-search/index.js:1
+msgid "Find locations near"
+msgstr ""
+
+#: build/blocks/map-search/render.php:30
+#: build/blocks/map-search/index.js:1
+msgid "City, address or postal code"
+msgstr ""
+
+#: build/blocks/map-search/render.php:31
+#: build/blocks/map-search/index.js:1
+msgid "Search"
+msgstr ""
+
+#: includes/class-admin.php:41
+msgid "Status & Tools"
+msgstr ""
+
+#: includes/class-admin.php:44
+msgid "Log"
+msgstr ""
+
+#: includes/class-admin.php:57
+msgid "Geocode queued locations now"
+msgstr ""
+
+#: includes/class-admin.php:58
+msgid "Queue locations that were never placed"
+msgstr ""
+
+#: includes/class-admin.php:59
+msgid "Retry failed locations"
+msgstr ""
+
+#: includes/class-admin.php:60
+msgid "Re-geocode every location"
+msgstr ""
+
+#: includes/class-admin.php:61
+msgid "Rebuild the map index"
+msgstr ""
+
+#: includes/class-admin.php:62
+msgid "Resume paused providers"
+msgstr ""
+
+#: includes/class-admin.php:63
+msgid "Clear cached geocoding and map data"
+msgstr ""
+
+#: includes/class-admin.php:64
+msgid "Clear the log"
+msgstr ""
+
+#: includes/class-admin.php:75
+msgid "Pinned"
+msgstr ""
+
+#: includes/class-admin.php:76
+msgid "Pinned by hand"
+msgstr ""
+
+#: includes/class-admin.php:77
+msgid "City or state only"
+msgstr ""
+
+#: includes/class-admin.php:78
+msgid "Waiting to geocode"
+msgstr ""
+
+#: includes/class-admin.php:79
+#: views/admin/tools.php:39
+msgid "Not found"
+msgstr ""
+
+#: includes/class-admin.php:80
+msgid "Not enough address"
+msgstr ""
+
+#: includes/class-admin.php:81
+msgid "Never placed"
+msgstr ""
+
+#: includes/class-admin.php:119
+msgid "You don’t have permission to do that."
+msgstr ""
+
+#. translators: 1: locations placed, 2: locations left.
+#: includes/class-admin.php:132
+#, php-format
+msgid "Placed %1$d locations. %2$d left; the rest run in the background."
+msgstr ""
+
+#. translators: %d: number of locations.
+#: includes/class-admin.php:139
+#: includes/class-admin.php:143
+#: includes/class-admin.php:147
+#, php-format
+msgid "Queued %d locations."
+msgstr ""
+
+#: includes/class-admin.php:163
+msgid "Rebuilt the map index."
+msgstr ""
+
+#: includes/class-admin.php:168
+msgid "Providers resumed."
+msgstr ""
+
+#: includes/class-admin.php:173
+msgid "Caches cleared."
+msgstr ""
+
+#: includes/class-admin.php:177
+msgid "Log cleared."
+msgstr ""
+
+#: includes/class-admin.php:209
+#: build/blocks/map-canvas/index.js:1
+msgid "Map"
+msgstr ""
+
+#: includes/class-admin.php:237
+msgid "City only"
+msgstr ""
+
+#: includes/class-admin.php:237
+msgid "State or province only"
+msgstr ""
+
+#: includes/class-admin.php:268
+msgid "browser API key"
+msgstr ""
+
+#: includes/class-admin.php:272
+msgid "server API key"
+msgstr ""
+
+#: includes/class-admin.php:276
+#: views/admin/settings-general.php:27
+msgid "Map ID"
+msgstr ""
+
+#. translators: %s: list of missing settings.
+#: includes/class-admin.php:286
+#, php-format
+msgid "Google Maps needs a %s."
+msgstr ""
+
+#: includes/class-admin.php:288
+msgid "Open settings"
+msgstr ""
+
+#: includes/class-geocoder.php:135
+msgid "Empty address."
+msgstr ""
+
+#: includes/class-geocoder.php:141
+msgid "No provider found this address."
+msgstr ""
+
+#: includes/class-geocoder.php:201
+msgid "Geocoding is paused or rate limited. It will try again."
+msgstr ""
+
+#: includes/class-github-plugin-updater.php:237
+msgid "Latest version from GitHub"
+msgstr ""
+
+#: includes/class-github-plugin-updater.php:385
+msgid "No changelog available."
+msgstr ""
+
+#: includes/class-location-data.php:53
+msgid "United States"
+msgstr ""
+
+#: includes/class-location-data.php:54
+msgid "Canada"
+msgstr ""
+
+#: includes/class-location-data.php:85
+msgid "Alabama"
+msgstr ""
+
+#: includes/class-location-data.php:86
+msgid "Alaska"
+msgstr ""
+
+#: includes/class-location-data.php:87
+msgid "American Samoa"
+msgstr ""
+
+#: includes/class-location-data.php:88
+msgid "Arizona"
+msgstr ""
+
+#: includes/class-location-data.php:89
+msgid "Arkansas"
+msgstr ""
+
+#: includes/class-location-data.php:90
+msgid "California"
+msgstr ""
+
+#: includes/class-location-data.php:91
+msgid "Colorado"
+msgstr ""
+
+#: includes/class-location-data.php:92
+msgid "Connecticut"
+msgstr ""
+
+#: includes/class-location-data.php:93
+msgid "Delaware"
+msgstr ""
+
+#: includes/class-location-data.php:94
+msgid "District of Columbia"
+msgstr ""
+
+#: includes/class-location-data.php:95
+msgid "Florida"
+msgstr ""
+
+#: includes/class-location-data.php:96
+msgid "Georgia"
+msgstr ""
+
+#: includes/class-location-data.php:97
+msgid "Guam"
+msgstr ""
+
+#: includes/class-location-data.php:98
+msgid "Hawaii"
+msgstr ""
+
+#: includes/class-location-data.php:99
+msgid "Idaho"
+msgstr ""
+
+#: includes/class-location-data.php:100
+msgid "Illinois"
+msgstr ""
+
+#: includes/class-location-data.php:101
+msgid "Indiana"
+msgstr ""
+
+#: includes/class-location-data.php:102
+msgid "Iowa"
+msgstr ""
+
+#: includes/class-location-data.php:103
+msgid "Kansas"
+msgstr ""
+
+#: includes/class-location-data.php:104
+msgid "Kentucky"
+msgstr ""
+
+#: includes/class-location-data.php:105
+msgid "Louisiana"
+msgstr ""
+
+#: includes/class-location-data.php:106
+msgid "Maine"
+msgstr ""
+
+#: includes/class-location-data.php:107
+msgid "Maryland"
+msgstr ""
+
+#: includes/class-location-data.php:108
+msgid "Massachusetts"
+msgstr ""
+
+#: includes/class-location-data.php:109
+msgid "Michigan"
+msgstr ""
+
+#: includes/class-location-data.php:110
+msgid "Minnesota"
+msgstr ""
+
+#: includes/class-location-data.php:111
+msgid "Mississippi"
+msgstr ""
+
+#: includes/class-location-data.php:112
+msgid "Missouri"
+msgstr ""
+
+#: includes/class-location-data.php:113
+msgid "Montana"
+msgstr ""
+
+#: includes/class-location-data.php:114
+msgid "Nebraska"
+msgstr ""
+
+#: includes/class-location-data.php:115
+msgid "Nevada"
+msgstr ""
+
+#: includes/class-location-data.php:116
+msgid "New Hampshire"
+msgstr ""
+
+#: includes/class-location-data.php:117
+msgid "New Jersey"
+msgstr ""
+
+#: includes/class-location-data.php:118
+msgid "New Mexico"
+msgstr ""
+
+#: includes/class-location-data.php:119
+msgid "New York"
+msgstr ""
+
+#: includes/class-location-data.php:120
+msgid "North Carolina"
+msgstr ""
+
+#: includes/class-location-data.php:121
+msgid "North Dakota"
+msgstr ""
+
+#: includes/class-location-data.php:122
+msgid "Northern Mariana Islands"
+msgstr ""
+
+#: includes/class-location-data.php:123
+msgid "Ohio"
+msgstr ""
+
+#: includes/class-location-data.php:124
+msgid "Oklahoma"
+msgstr ""
+
+#: includes/class-location-data.php:125
+msgid "Oregon"
+msgstr ""
+
+#: includes/class-location-data.php:126
+msgid "Pennsylvania"
+msgstr ""
+
+#: includes/class-location-data.php:127
+msgid "Puerto Rico"
+msgstr ""
+
+#: includes/class-location-data.php:128
+msgid "Rhode Island"
+msgstr ""
+
+#: includes/class-location-data.php:129
+msgid "South Carolina"
+msgstr ""
+
+#: includes/class-location-data.php:130
+msgid "South Dakota"
+msgstr ""
+
+#: includes/class-location-data.php:131
+msgid "Tennessee"
+msgstr ""
+
+#: includes/class-location-data.php:132
+msgid "Texas"
+msgstr ""
+
+#: includes/class-location-data.php:133
+msgid "Utah"
+msgstr ""
+
+#: includes/class-location-data.php:134
+msgid "Vermont"
+msgstr ""
+
+#: includes/class-location-data.php:135
+msgid "U.S. Virgin Islands"
+msgstr ""
+
+#: includes/class-location-data.php:136
+msgid "Virginia"
+msgstr ""
+
+#: includes/class-location-data.php:137
+msgid "Washington"
+msgstr ""
+
+#: includes/class-location-data.php:138
+msgid "West Virginia"
+msgstr ""
+
+#: includes/class-location-data.php:139
+msgid "Wisconsin"
+msgstr ""
+
+#: includes/class-location-data.php:140
+msgid "Wyoming"
+msgstr ""
+
+#: includes/class-location-data.php:151
+msgid "Alberta"
+msgstr ""
+
+#: includes/class-location-data.php:152
+msgid "British Columbia"
+msgstr ""
+
+#: includes/class-location-data.php:153
+msgid "Manitoba"
+msgstr ""
+
+#: includes/class-location-data.php:154
+msgid "New Brunswick"
+msgstr ""
+
+#: includes/class-location-data.php:155
+msgid "Newfoundland and Labrador"
+msgstr ""
+
+#: includes/class-location-data.php:156
+msgid "Northwest Territories"
+msgstr ""
+
+#: includes/class-location-data.php:157
+msgid "Nova Scotia"
+msgstr ""
+
+#: includes/class-location-data.php:158
+msgid "Nunavut"
+msgstr ""
+
+#: includes/class-location-data.php:159
+msgid "Ontario"
+msgstr ""
+
+#: includes/class-location-data.php:160
+msgid "Prince Edward Island"
+msgstr ""
+
+#: includes/class-location-data.php:161
+msgid "Quebec"
+msgstr ""
+
+#: includes/class-location-data.php:162
+msgid "Saskatchewan"
+msgstr ""
+
+#: includes/class-location-data.php:163
+msgid "Yukon"
+msgstr ""
+
+#. translators: %s: number of locations in the cluster.
+#: includes/class-map.php:204
+#, php-format
+msgid "%s locations. Zoom in."
+msgstr ""
+
+#. translators: %s: location name.
+#: includes/class-map.php:206
+#, php-format
+msgid "%s, show details"
+msgstr ""
+
+#: includes/class-map.php:207
+msgid "Search location"
+msgstr ""
+
+#: includes/class-map.php:208
+msgid "Finding your location…"
+msgstr ""
+
+#: includes/class-map.php:209
+msgid "Location access was denied. Search by city, address or postal code instead."
+msgstr ""
+
+#: includes/class-map.php:210
+msgid "Your location couldn’t be found. Search by city, address or postal code instead."
+msgstr ""
+
+#: includes/class-map.php:211
+#: includes/class-rest.php:309
+msgid "Enter a city, address or postal code."
+msgstr ""
+
+#: includes/class-map.php:212
+msgid "We couldn’t find that place. Check the spelling or try a postal code."
+msgstr ""
+
+#: includes/class-map.php:213
+msgid "Search isn’t available right now. Please try again."
+msgstr ""
+
+#: includes/class-map.php:214
+#: includes/class-rest.php:322
+msgid "Too many searches. Wait a minute and try again."
+msgstr ""
+
+#: includes/class-map.php:215
+msgid "Loading locations…"
+msgstr ""
+
+#: includes/class-map.php:216
+msgid "Locations couldn’t be loaded. Please refresh the page."
+msgstr ""
+
+#: includes/class-map.php:217
+msgid "The map couldn’t be loaded. All locations are listed below."
+msgstr ""
+
+#: includes/class-map.php:218
+msgid "Close"
+msgstr ""
+
+#: includes/class-map.php:219
+msgid "Your location"
+msgstr ""
+
+#: includes/class-map.php:402
+msgid "No locations match. Try zooming out or clearing filters."
+msgstr ""
+
+#: includes/class-map.php:402
+msgid "No locations yet."
+msgstr ""
+
+#. translators: %s: number of locations.
+#: includes/class-map.php:406
+#, php-format
+msgid "%s location"
+msgid_plural "%s locations"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: distance in miles.
+#: includes/class-map.php:423
+#, php-format
+msgid "%s mi away"
+msgstr ""
+
+#. translators: %s: distance in kilometers.
+#: includes/class-map.php:427
+#, php-format
+msgid "%s km away"
+msgstr ""
+
+#: includes/class-post-type.php:55
+#: includes/class-post-type.php:65
+#: views/admin/settings-general.php:66
+#: views/admin/tools.php:21
+#: build/blocks/map/index.js:1
+msgid "Locations"
+msgstr ""
+
+#: includes/class-post-type.php:56
+#: build/editor/index.js:1
+msgid "Location"
+msgstr ""
+
+#: includes/class-post-type.php:57
+msgid "Add New Location"
+msgstr ""
+
+#: includes/class-post-type.php:58
+msgid "Edit Location"
+msgstr ""
+
+#: includes/class-post-type.php:59
+msgid "New Location"
+msgstr ""
+
+#: includes/class-post-type.php:60
+msgid "View Location"
+msgstr ""
+
+#: includes/class-post-type.php:61
+msgid "Search Locations"
+msgstr ""
+
+#: includes/class-post-type.php:62
+msgid "No locations found."
+msgstr ""
+
+#: includes/class-post-type.php:63
+msgid "No locations found in Trash."
+msgstr ""
+
+#: includes/class-post-type.php:64
+msgid "All Locations"
+msgstr ""
+
+#: includes/class-post-type.php:88
+msgid "Location Types"
+msgstr ""
+
+#: includes/class-post-type.php:89
+msgid "Location Type"
+msgstr ""
+
+#: includes/class-post-type.php:90
+msgid "Search Location Types"
+msgstr ""
+
+#: includes/class-post-type.php:91
+msgid "All Location Types"
+msgstr ""
+
+#: includes/class-post-type.php:92
+msgid "Edit Location Type"
+msgstr ""
+
+#: includes/class-post-type.php:93
+msgid "Add New Location Type"
+msgstr ""
+
+#: includes/class-post-type.php:94
+msgid "Types"
+msgstr ""
+
+#: includes/class-queue.php:494
+msgid "Address matched an area, not a street address."
+msgstr ""
+
+#: includes/class-queue.php:546
+msgid "Not found."
+msgstr ""
+
+#: includes/class-rest.php:313
+msgid "Search is turned off."
+msgstr ""
+
+#: includes/class-rest.php:339
+msgid "Search isn’t available right now. Try again later."
+msgstr ""
+
+#: includes/class-settings.php:85
+msgid "Cluster nearby markers"
+msgstr ""
+
+#: includes/class-settings.php:86
+msgid "Location search"
+msgstr ""
+
+#: includes/class-settings.php:87
+msgid "\"Use my location\" button"
+msgstr ""
+
+#: includes/class-settings.php:88
+msgid "Show distance on results"
+msgstr ""
+
+#: includes/class-settings.php:89
+msgid "Results follow the map"
+msgstr ""
+
+#: includes/class-settings.php:90
+msgid "Info window when a marker is selected"
+msgstr ""
+
+#: includes/class-settings.php:91
+msgid "Directions link"
+msgstr ""
+
+#: includes/class-settings.php:92
+msgid "Keep search and map position in the URL"
+msgstr ""
+
+#: includes/class-settings.php:93
+msgid "Address autocomplete in the editor (needs the Places API on the browser key)"
+msgstr ""
+
+#: includes/class-settings.php:94
+msgid "Debug log"
+msgstr ""
+
+#: includes/class-settings.php:217
+msgid "General"
+msgstr ""
+
+#: includes/class-settings.php:218
+#: build/blocks/map/index.js:2
+msgid "Features"
+msgstr ""
+
+#: includes/class-settings.php:219
+msgid "Geocoding"
+msgstr ""
+
+#: includes/class-settings.php:256
+#: includes/class-settings.php:257
+#: includes/class-templates.php:177
+msgid "Google Maps"
+msgstr ""
+
+#: includes/class-settings.php:277
+msgid "Settings"
+msgstr ""
+
+#: includes/class-templates.php:159
+msgid "Google Maps template overrides"
+msgstr ""
+
+#: includes/class-templates.php:174
+msgid "Google Maps template overrides are up to date"
+msgstr ""
+
+#: includes/class-templates.php:180
+msgid "Theme copies of the map templates match the plugin’s versions."
+msgstr ""
+
+#. translators: 1: template file, 2: theme template version, 3: plugin template version.
+#: includes/class-templates.php:188
+#, php-format
+msgid "%1$s is version %2$s; the plugin’s is %3$s."
+msgstr ""
+
+#: includes/class-templates.php:197
+msgid "Some Google Maps template overrides are out of date"
+msgstr ""
+
+#: includes/class-templates.php:198
+msgid "Compare these theme templates with the plugin’s copies and update them."
+msgstr ""
+
+#: includes/providers/class-google.php:42
+msgid "Google"
+msgstr ""
+
+#: includes/providers/class-google.php:112
+#: includes/providers/class-google.php:128
+#: includes/providers/class-nominatim.php:134
+msgid "No results."
+msgstr ""
+
+#: includes/providers/class-nominatim.php:40
+msgid "OpenStreetMap (Nominatim)"
+msgstr ""
+
+#: includes/providers/class-nominatim.php:119
+msgid "Rate limited."
+msgstr ""
+
+#: includes/providers/class-nominatim.php:123
+msgid "Access denied."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/providers/class-nominatim.php:128
+#, php-format
+msgid "HTTP %d"
+msgstr ""
+
+#: includes/sources/class-post-type-source.php:34
+msgid "Post types"
+msgstr ""
+
+#: templates/canvas.php:22
+msgid "Skip the map"
+msgstr ""
+
+#: templates/filters.php:40
+msgid "Clear filters"
+msgstr ""
+
+#: templates/location-card.php:56
+msgid "Phone:"
+msgstr ""
+
+#: templates/location-card.php:63
+msgid "Email:"
+msgstr ""
+
+#: templates/location-card.php:70
+#: build/editor/index.js:1
+msgid "Website"
+msgstr ""
+
+#. translators: %s: location name.
+#: templates/location-card.php:73
+#, php-format
+msgid "for %s (opens in a new tab)"
+msgstr ""
+
+#: templates/location-card.php:82
+msgid "Directions"
+msgstr ""
+
+#. translators: %s: location name.
+#: templates/location-card.php:85
+#, php-format
+msgid "to %s (opens in a new tab)"
+msgstr ""
+
+#. translators: %s: location name.
+#: templates/location-card.php:98
+#, php-format
+msgid "Show %s on the map"
+msgstr ""
+
+#: templates/results.php:44
+msgid "Also serving this area"
+msgstr ""
+
+#: templates/results.php:69
+msgid "Results pages"
+msgstr ""
+
+#: templates/results.php:71
+msgid "Previous"
+msgstr ""
+
+#. translators: 1: current page, 2: page count.
+#: templates/results.php:76
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr ""
+
+#: templates/results.php:80
+msgid "Next"
+msgstr ""
+
+#: templates/search.php:45
+msgid "Use my location"
+msgstr ""
+
+#: templates/search.php:49
+msgid "Clear search"
+msgstr ""
+
+#: views/admin/log.php:15
+msgid "Nothing logged yet."
+msgstr ""
+
+#: views/admin/log.php:20
+msgid "Time"
+msgstr ""
+
+#: views/admin/log.php:21
+msgid "Event"
+msgstr ""
+
+#: views/admin/log.php:22
+msgid "Message"
+msgstr ""
+
+#: views/admin/settings-features.php:19
+#: views/admin/settings-features.php:22
+msgid "Enabled features"
+msgstr ""
+
+#: views/admin/settings-features.php:30
+msgid "Map blocks can turn these off again for a single map."
+msgstr ""
+
+#: views/admin/settings-general.php:19
+msgid "Browser API key"
+msgstr ""
+
+#: views/admin/settings-general.php:20
+msgid "Maps JavaScript API. Restrict it to your site’s domains."
+msgstr ""
+
+#: views/admin/settings-general.php:23
+msgid "Server API key"
+msgstr ""
+
+#: views/admin/settings-general.php:24
+msgid "Geocoding API. Used only on the server and never shown on the site."
+msgstr ""
+
+#: views/admin/settings-general.php:28
+msgid "Applies your cloud-based map style. Required for Advanced Markers."
+msgstr ""
+
+#: views/admin/settings-general.php:34
+msgid "Google Maps Platform"
+msgstr ""
+
+#. translators: %s: constant name.
+#: views/admin/settings-general.php:57
+#, php-format
+msgid "Set by %s."
+msgstr ""
+
+#: views/admin/settings-general.php:69
+msgid "Location post type"
+msgstr ""
+
+#: views/admin/settings-general.php:73
+msgid "Register the built-in Locations post type"
+msgstr ""
+
+#: views/admin/settings-general.php:78
+#: views/admin/settings-general.php:81
+msgid "Post types on maps"
+msgstr ""
+
+#: views/admin/settings-general.php:88
+msgid "These post types get address fields and are geocoded in the background."
+msgstr ""
+
+#: views/admin/settings-general.php:93
+#: build/blocks/map/index.js:2
+msgid "Distance units"
+msgstr ""
+
+#: views/admin/settings-general.php:96
+#: build/blocks/map/index.js:2
+msgid "Miles"
+msgstr ""
+
+#: views/admin/settings-general.php:97
+#: build/blocks/map/index.js:2
+msgid "Kilometers"
+msgstr ""
+
+#: views/admin/settings-geocoding.php:17
+msgid "Daily request limit"
+msgstr ""
+
+#: views/admin/settings-geocoding.php:18
+msgid "Across all providers. Visitor searches can use up to a fifth of it, so they can’t stall background geocoding. 0 for no limit."
+msgstr ""
+
+#: views/admin/settings-geocoding.php:21
+msgid "Batch size"
+msgstr ""
+
+#: views/admin/settings-geocoding.php:22
+msgid "Locations geocoded per background run."
+msgstr ""
+
+#: views/admin/settings-geocoding.php:25
+msgid "Refresh coordinates after (days)"
+msgstr ""
+
+#: views/admin/settings-geocoding.php:26
+msgid "Google’s terms allow caching coordinates for 30 days. 0 never refreshes. Manual coordinates are never refreshed."
+msgstr ""
+
+#: views/admin/settings.php:22
+msgid "Google Maps Settings"
+msgstr ""
+
+#: views/admin/settings.php:24
+msgid "Settings sections"
+msgstr ""
+
+#: views/admin/tools.php:33
+msgid "Geocoding today"
+msgstr ""
+
+#: views/admin/tools.php:37
+msgid "Provider"
+msgstr ""
+
+#: views/admin/tools.php:38
+msgid "Found"
+msgstr ""
+
+#: views/admin/tools.php:40
+msgid "Errors"
+msgstr ""
+
+#: views/admin/tools.php:41
+msgid "Status"
+msgstr ""
+
+#: views/admin/tools.php:55
+msgid "Not set up"
+msgstr ""
+
+#: views/admin/tools.php:57
+msgid "Paused"
+msgstr ""
+
+#: views/admin/tools.php:59
+msgid "Ready"
+msgstr ""
+
+#. translators: 1: number of requests, 2: number of those from visitor searches.
+#: views/admin/tools.php:71
+#, php-format
+msgid "%1$s requests today, %2$s from visitor searches."
+msgstr ""
+
+#: views/admin/tools.php:76
+msgid "City and state boundaries © OpenStreetMap contributors."
+msgstr ""
+
+#: views/admin/tools.php:81
+msgid "These theme templates are older than the plugin’s. Compare and update them:"
+msgstr ""
+
+#: views/admin/tools.php:90
+msgid "Tools"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Height"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Any CSS length, like 560px or 70vh."
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Accessible name"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Read by screen readers. Defaults to “Map of locations”."
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "The map loads on the site. It isn’t shown in the editor."
+msgstr ""
+
+#. translators: %s: taxonomy names.
+#: build/blocks/map-filters/index.js:2
+#, js-format
+msgid "Dropdowns for: %s"
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "FacetWP is on for this map, so this block is hidden. Use FacetWP facet blocks instead."
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "Choose taxonomies under Filters on the Map block."
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+#: build/blocks/map/index.js:2
+msgid "Filters"
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "Show “Clear filters” button"
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "Map Filters"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+#: build/blocks/map/index.js:2
+msgid "Results"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "Show result count"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "A hidden count is still announced to screen readers."
+msgstr ""
+
+#: build/blocks/map-search/index.js:1
+msgid "Show label"
+msgstr ""
+
+#: build/blocks/map-search/index.js:1
+msgid "A hidden label is still read by screen readers."
+msgstr ""
+
+#: build/blocks/map-search/index.js:1
+msgid "Placeholder"
+msgstr ""
+
+#: build/blocks/map/index.js:1
+msgid "No post types are set up for maps. Choose them under Settings → Google Maps."
+msgstr ""
+
+#. translators: %s: taxonomy name.
+#: build/blocks/map/index.js:2
+#, js-format
+msgid "Only show these %s"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Use FacetWP"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "FacetWP facets filter the map and results. Add facet blocks inside this Map block."
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Show a dropdown in the Map Filters block."
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Turned off in settings."
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Results per page"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Site default"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Map view"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Default center latitude"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Default center longitude"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Default zoom"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Used when there are no locations to fit."
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Zoom for a single location"
+msgstr ""
+
+#: build/blocks/map/index.js:2
+msgid "Nearest locations shown after a search"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Address search isn’t available."
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Find an address"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Fills in the fields below. Powered by Google."
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Province or territory"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "State"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Street address"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "PO boxes aren’t pinned. They show in results for their city."
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Address line 2"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "City"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "State or province"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Postal code"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Country"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "—"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Phone"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Email"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Pin location"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Set both to place the pin by hand. These are never overwritten by geocoding."
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Latitude"
+msgstr ""
+
+#: build/editor/index.js:1
+msgid "Longitude"
+msgstr ""
+
+#. translators: %s: map status, e.g. "Pinned".
+#: build/editor/index.js:2
+#, js-format
+msgid "Map: %s"
+msgstr ""
+
+#: build/blocks/map-canvas/block.json
+msgctxt "block title"
+msgid "Map Canvas"
+msgstr ""
+
+#: build/blocks/map-canvas/block.json
+msgctxt "block description"
+msgid "The map itself."
+msgstr ""
+
+#: build/blocks/map-filters/block.json
+msgctxt "block title"
+msgid "Map Filters"
+msgstr ""
+
+#: build/blocks/map-filters/block.json
+msgctxt "block description"
+msgid "Dropdowns for the taxonomies chosen on the Map block."
+msgstr ""
+
+#: build/blocks/map-results/block.json
+msgctxt "block title"
+msgid "Map Results"
+msgstr ""
+
+#: build/blocks/map-results/block.json
+msgctxt "block description"
+msgid "The list of locations. Follows the map, search and filters."
+msgstr ""
+
+#: build/blocks/map-search/block.json
+msgctxt "block title"
+msgid "Map Search"
+msgstr ""
+
+#: build/blocks/map-search/block.json
+msgctxt "block description"
+msgid "Search by place, or use the visitor's location."
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block title"
+msgid "Map"
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block description"
+msgid "A Google Map of locations with search, filters and a results list."
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block keyword"
+msgid "google"
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block keyword"
+msgid "map"
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block keyword"
+msgid "locations"
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block keyword"
+msgid "store locator"
+msgstr ""
+
+#: build/blocks/map/block.json
+msgctxt "block keyword"
+msgid "directory"
+msgstr ""
