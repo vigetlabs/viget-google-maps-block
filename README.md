@@ -1,0 +1,63 @@
+<!-- markdownlint-disable MD033 MD041 -->
+<p align="left">
+  <img src="https://img.shields.io/badge/WordPress-6.6%2B-21759b?logo=wordpress&logoColor=white" alt="WordPress 6.6+">
+  <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&logoColor=white" alt="PHP 8.2+">
+  <img src="https://img.shields.io/github/v/release/vigetlabs/viget-google-maps-block" alt="Latest release">
+  <img src="https://img.shields.io/github/actions/workflow/status/vigetlabs/viget-google-maps-block/ci.yaml?branch=main&label=CI" alt="CI status">
+  <img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="License">
+</p>
+
+# Viget Google Maps Block
+
+Google Maps blocks for any post type. Background geocoding, clustering, search, "use my location" and an accessible results list. FacetWP optional.
+
+## Installation
+
+Manual: download the latest release zip and upload it under **Plugins → Add New**.
+
+Composer:
+
+```bash
+composer require viget/viget-google-maps-block
+```
+
+## Setup
+
+Add keys under **Settings → Google Maps**, or in `wp-config.php` (environment variables with the same names also work):
+
+```php
+define( 'VGTGMB_BROWSER_KEY', '...' ); // Maps JavaScript API, restricted to your domains.
+define( 'VGTGMB_SERVER_KEY', '...' );  // Geocoding API. Never printed on the page.
+define( 'VGTGMB_MAP_ID', '...' );      // Cloud-based map style.
+```
+
+## Developer API
+
+Filters, actions, REST routes and template overrides are in [docs/api.md](docs/api.md).
+
+## Auto-Updates
+
+The plugin checks GitHub releases every 12 hours and surfaces updates in **Plugins**. See [`includes/class-github-plugin-updater.php`](includes/class-github-plugin-updater.php).
+
+## Development
+
+```bash
+npm install
+npm run build        # build/ is committed
+npm run lint:js
+npm run lint:css
+composer install
+npm run env:start    # requires Docker
+npm test
+phpcs --standard=.phpcs.xml .
+```
+
+See [AGENTS.md](AGENTS.md) for release steps and conventions.
+
+## Changelog
+
+See [readme.txt](readme.txt).
+
+## License
+
+GPL-2.0-or-later

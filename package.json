@@ -1,0 +1,45 @@
+{
+  "name": "viget-google-maps-block",
+  "version": "0.1.0",
+  "description": "Google Maps blocks for any post type: background geocoding, clustering, search, near me and an accessible results list. FacetWP optional.",
+  "author": "Viget",
+  "license": "GPL-2.0-or-later",
+  "files": [
+    "build",
+    "data",
+    "includes",
+    "templates",
+    "views",
+    "languages",
+    "viget-google-maps-block.php",
+    "uninstall.php",
+    "wpml-config.xml",
+    "readme.txt",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "wp-scripts build --experimental-modules",
+    "start": "wp-scripts start --experimental-modules",
+    "lint:css": "wp-scripts lint-style",
+    "lint:js": "wp-scripts lint-js",
+    "format": "wp-scripts format",
+    "plugin-zip": "wp-scripts plugin-zip",
+    "packages-update": "wp-scripts packages-update",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "test": "wp-env run tests-cli --env-cwd=wp-content/plugins/viget-google-maps-block -- vendor/bin/phpunit -c phpunit.xml.dist",
+    "update-pot": "wp-env run cli wp i18n make-pot wp-content/plugins/viget-google-maps-block wp-content/plugins/viget-google-maps-block/languages/viget-google-maps-block.pot --exclude=src,node_modules,tests,bin,vendor",
+    "version": "node bin/sync-version.js && git add viget-google-maps-block.php readme.txt",
+    "postversion": "git push && git push --tags",
+    "release": "npm version"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^11.17.0",
+    "@wordpress/scripts": "^35.0.0",
+    "typescript": "^6.0.3",
+    "webpack-remove-empty-scripts": "^1.1.1"
+  },
+  "dependencies": {
+    "@googlemaps/markerclusterer": "^2.6.2"
+  }
+}
