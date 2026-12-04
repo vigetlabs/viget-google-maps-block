@@ -4,7 +4,7 @@
  *
  * Override: copy to {theme}/viget-google-maps-block/location-card.php.
  *
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var array $args {
  *     @type array  $location Location data (see Location::get()), plus distance (km|null).
@@ -24,7 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $location = $args['location'];
-$features = $args['features'];
 $heading  = in_array( $args['heading'] ?? 'h3', [ 'h2', 'h3', 'h4', 'h5', 'h6' ], true ) ? $args['heading'] : 'h3';
 $is_point = Location::PRECISION_POINT === $location['precision'];
 $title_id = 'vgtgmb-card-title-' . $location['id'];
@@ -38,7 +37,7 @@ $title_id = 'vgtgmb-card-title-' . $location['id'];
 		<?php endif; ?>
 	</<?php echo tag_escape( $heading ); ?>>
 
-	<?php if ( ! empty( $features['distance'] ) && null !== ( $location['distance'] ?? null ) ) : ?>
+	<?php if ( null !== ( $location['distance'] ?? null ) ) : ?>
 		<p class="vgtgmb-card__distance"><?php echo esc_html( Map::format_distance( (float) $location['distance'], $args['units'] ) ); ?></p>
 	<?php endif; ?>
 
@@ -48,7 +47,7 @@ $title_id = 'vgtgmb-card-title-' . $location['id'];
 		</address>
 	<?php endif; ?>
 
-	<?php if ( $location['phone'] || $location['email'] || $location['website'] || ( ! empty( $features['directions'] ) && $location['directions'] ) ) : ?>
+	<?php if ( $location['phone'] || $location['email'] || $location['website'] || $location['directions'] ) : ?>
 		<ul class="vgtgmb-card__links">
 			<?php if ( $location['phone'] ) : ?>
 				<li class="vgtgmb-card__phone">
@@ -76,7 +75,7 @@ $title_id = 'vgtgmb-card-title-' . $location['id'];
 					</a>
 				</li>
 			<?php endif; ?>
-			<?php if ( ! empty( $features['directions'] ) && $location['directions'] ) : ?>
+			<?php if ( $location['directions'] ) : ?>
 				<li class="vgtgmb-card__directions">
 					<a href="<?php echo esc_url( $location['directions'] ); ?>" target="_blank" rel="noopener">
 						<?php esc_html_e( 'Directions', 'viget-google-maps-block' ); ?><span class="screen-reader-text">

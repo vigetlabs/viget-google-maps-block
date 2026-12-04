@@ -127,10 +127,11 @@ class FacetWP {
 	 *
 	 * @param array  $attributes Normalized map attributes.
 	 * @param string $heading    Card heading tag.
+	 * @param string $template   Card template key.
 	 *
 	 * @return string
 	 */
-	public static function render_results( array $attributes, string $heading ): string {
+	public static function render_results( array $attributes, string $heading, string $template = '' ): string {
 		$query_args = [
 			'post_type'      => $attributes['postTypes'],
 			'post_status'    => 'publish',
@@ -181,22 +182,21 @@ class FacetWP {
 			$items[] = $location;
 		}
 
-		$html = vgtgmb()->templates->get_html(
-			'results',
-			[
-				'locations' => $items,
-				'total'     => (int) $query->found_posts,
-				'points'    => \count( array_filter( $items, static fn( $item ) => Location::PRECISION_POINT === $item['precision'] ) ),
-				'areas'     => \count( array_filter( $items, static fn( $item ) => Location::PRECISION_POINT !== $item['precision'] ) ),
-				'page'      => 1,
-				'pages'     => 1,
-				'per_page'  => $attributes['perPage'],
-				'has_query' => '' !== $params['bounds'] || '' !== $params['origin'],
-				'features'  => $attributes['features'],
-				'units'     => $attributes['units'],
-				'heading'   => $heading,
-			]
-		);
+		$template_args = [
+			'locations' => $items,
+			'total'     => (int) $query->found_posts,
+			'points'    => \count( array_filter( $items, static fn( $item ) => Location::PRECISION_POINT === $item['precision'] ) ),
+			'areas'     => \count( array_filter( $items, static fn( $item ) => Location::PRECISION_POINT !== $item['precision'] ) ),
+			'page'      => 1,
+			'pages'     => 1,
+			'per_page'  => $attributes['perPage'],
+			'has_query' => '' !== $params['bounds'] || '' !== $params['origin'],
+			'features'  => $attributes['features'],
+			'units'     => $attributes['units'],
+			'heading'   => $heading,
+		];
+
+		$html = vgtgmb()->templates->get_html( 'results', $template_args + Card_Template::results_args( $template, $template_args ) );
 
 		wp_reset_postdata();
 

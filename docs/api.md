@@ -114,6 +114,8 @@ add_filter( 'vgtgmb_location_fields', function ( $fields, $post_type ) {
 | `vgtgmb_search_rate_limit` | `$per_minute` | Searches per visitor per minute. Default 20 |
 | `vgtgmb_search_daily_limit` | `$limit, $daily_limit` | Daily requests visitor searches may use. Default 20% of the daily limit. Background geocoding gets the rest |
 | `vgtgmb_facetwp_query_args` | `$query_args, $attributes` | Query for the FacetWP results template |
+| `vgtgmb_location_result_attributes` | `$attributes, $location, $context` | Location Result wrapper attributes. `$context` is `results` or `info-window` |
+| `vgtgmb_location_field_choices` | `$choices` | Key => label offered by the Location Field block |
 
 `vgtgmb_marker` returns `null` for the default pin, or an array:
 
@@ -154,9 +156,9 @@ Copy any of these to `{theme}/viget-google-maps-block/` to override them (child 
 
 | Template | Renders |
 | --- | --- |
-| `location-card.php` | A result. Also cloned into the map's info window |
+| `location-card.php` | A result when Map Results has no Location Template. Also cloned into an empty Map Info Window |
 | `results.php` | Result lists (pins, then areas), empty state and pagination |
-| `search.php` | Search form, "Use my location" and clear |
+| `search.php` | Search form and clear |
 | `filters.php` | Taxonomy filters |
 | `canvas.php` | Map region, skip link and status message |
 
@@ -166,14 +168,33 @@ Keep the `data-vgtgmb-*` attributes. The script uses them.
 
 | Block | Notes |
 | --- | --- |
-| `viget-maps/map` | Wrapper. Source, post types, taxonomy query, filter taxonomies, features (turn off only), units, per page, center/zoom, FacetWP mode |
+| `viget-maps/map` | Wrapper. Holds the settings its children share: source, post types, taxonomy query, filter taxonomies, features (turn off only), units, per page, center/zoom, FacetWP mode. Features and map view are edited on Map Canvas, per page and units on Map Results, filter taxonomies on Map Filters |
 | `viget-maps/map-canvas` | The map. Height and accessible label |
 | `viget-maps/map-search` | Label, placeholder, button text |
+| `viget-maps/map-locate` | "Use my location" button. Button text. Hidden when the browser can't share a location |
 | `viget-maps/map-filters` | Selects for the map's filter taxonomies |
-| `viget-maps/map-results` | Results list, heading level |
+| `viget-maps/map-results` | Results list, heading level, `scroll` (scroll inside the map's height). Holds the Location Template and No Results blocks. Without them, cards come from `location-card.php` |
+| `viget-maps/location-template` | The card for each result. Holds a Location Result |
+| `viget-maps/location-result` | Wraps one location's fields in a card or the info window. Classes `vgtgmb-result--results` or `vgtgmb-result--info-window` |
+| `viget-maps/map-no-results` | Shown in Map Results when nothing matches |
 | `viget-maps/map-results-count` | Count text for no, one and several results. Tokens: `{start}`, `{end}`, `{total}`, `{points}`, `{areas}`, `{page}`, `{pages}` |
+| `viget-maps/map-info-window` | Turns on the info window. Holds a Location Result. Empty, it shows the result card |
 
 Children only work inside `viget-maps/map` and read its settings through block context. One map per page.
+
+### Location fields
+
+These render inside a Location Template or Map Info Window, for the location being rendered. Core blocks that read `postId` (Post Excerpt, Post Featured Image, Post Terms) also work there when the location is a post.
+
+| Block | Notes |
+| --- | --- |
+| `viget-maps/location-title` | Heading level (defaults to Map Results' level), link to the location |
+| `viget-maps/location-address` | Address lines |
+| `viget-maps/location-distance` | Distance from the search or visitor. Only shown after one |
+| `viget-maps/location-link` | `type`: `phone`, `email`, `website` or `directions`, plus link text |
+| `viget-maps/location-field` | Any scalar key in the location data (see `vgtgmb_location`), with text before and after |
+
+`Card_Template::current()` returns the location being rendered (`location`, `units`, `heading`, `context`) for custom field blocks. `context` is `results` or `info-window`. Card templates are stored by hash in the `vgtgmb_card_templates` option so `/results` can render them.
 
 ## REST API
 
@@ -182,7 +203,7 @@ Namespace `vgtgmb/v1`. All routes are public and read-only.
 | Route | Params | Returns |
 | --- | --- | --- |
 | `GET /markers` | `source`, `post_types`, `tax`, `lang`, `v` | `{ pins, markers }`. Each marker is `[ id, lat, lng, title, pinIndex, terms ]`. Cached a day when `v` matches the cache version |
-| `GET /results` | `source`, `post_types`, `tax`, `filters`, `search`, `bounds` (`s,w,n,e`), `origin` (`lat,lng`), `ids`, `page`, `per_page`, `heading`, `features`, `units`, `lang` | `{ html, total, points, areas, page, pages, per_page, ids, status }` |
+| `GET /results` | `source`, `post_types`, `tax`, `filters`, `search`, `bounds` (`s,w,n,e`), `origin` (`lat,lng`), `ids`, `page`, `per_page`, `heading`, `features`, `units`, `template`, `lang` | `{ html, total, points, areas, page, pages, per_page, ids, status }` |
 | `GET /geocode` | `query`, `country`, `source`, `post_types`, `lang` | `{ type: "place", lat, lng, bounds, label }` or `{ type: "text", label }`. Always 200 |
 
 ### Search
@@ -228,7 +249,7 @@ Set these on `.wp-block-viget-maps-map` or any ancestor.
 
 ## FacetWP
 
-When FacetWP is active and the Map block's FacetWP option is on, the results block renders a FacetWP template and FacetWP facets drive filtering. The map sends its bounds and search origin with each refresh, and results keep pins first, then areas.
+When FacetWP is active and the Location Map block's FacetWP option is on, the results block renders a FacetWP template and FacetWP facets drive filtering. The map sends its bounds and search origin with each refresh, and results keep pins first, then areas.
 
 ## WP-CLI
 

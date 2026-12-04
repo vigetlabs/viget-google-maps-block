@@ -194,6 +194,8 @@ class CLI {
 	/**
 	 * Clear cached geocoding results and map data, and resume paused providers.
 	 *
+	 * @subcommand clear-cache
+	 *
 	 * @return void
 	 */
 	public function clear_cache(): void {

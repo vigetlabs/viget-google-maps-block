@@ -134,7 +134,7 @@
 	min-height: 2.75rem;
 }
 
-.vgtgmb-results {
+.vgtgmb-results.is-scrollable {
 	max-height: var(--vgtgmb-results-max-height);
 	overflow-y: auto;
 }
@@ -182,28 +182,99 @@
 	}
 }
 
-.vgtgmb-card__title {
+:where(.vgtgmb-card__title) {
 	margin: 0 0 0.25rem;
 	font-size: 1.125rem;
 }
 
-.vgtgmb-card__distance {
+:where(.vgtgmb-card__distance) {
 	margin: 0 0 0.25rem;
 	font-size: 0.875rem;
 }
 
-.vgtgmb-card__address {
+:where(.vgtgmb-card__address) {
 	margin: 0 0 0.5rem;
 	font-style: normal;
 }
 
-.vgtgmb-card__links {
+:where(.vgtgmb-card__links) {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25rem 1rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+:where(.vgtgmb-card__link, .vgtgmb-card__field) {
+	margin: 0 0 0.25rem;
+}
+
+.vgtgmb-locate__button[hidden] {
+	display: none;
+}
+
+// Editor only: sets the Info Window block apart from the page.
+.vgtgmb-info-window.block-editor-block-list__block {
+	position: relative;
+	margin-block-start: 2rem;
+	padding: 2.75rem 1.25rem 1.25rem;
+	border: 1px dashed #949494;
+	background: #fff;
+}
+
+.vgtgmb-info-window__label,
+.vgtgmb-info-window__help {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.vgtgmb-info-window__label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	margin: 0;
+	padding: 0.25rem 0.5rem;
+	background: #1e1e1e;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.vgtgmb-info-window__help {
+	margin: 0 0 1rem;
+	color: #757575;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+// Editor only: static preview of the map.
+.vgtgmb-canvas__preview {
+	position: relative;
+	height: var(--vgtgmb-map-height, 560px);
+	margin: 0;
+	overflow: hidden;
+	background: #e5e3df;
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	figcaption {
+		position: absolute;
+		top: 0;
+		left: 0;
+		padding: 0.25rem 0.5rem;
+		background: #1e1e1e;
+		color: #fff;
+		font: 500 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	}
 }
 
 .vgtgmb-card__show:focus {
@@ -219,7 +290,7 @@
 	max-width: 18rem;
 }
 
-.vgtgmb-info__title {
+:where(.vgtgmb-info__title) {
 	font-size: 1rem;
 }
 

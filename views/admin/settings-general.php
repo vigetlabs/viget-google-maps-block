@@ -29,7 +29,19 @@ $fields = [
 	],
 ];
 
-$post_types = get_post_types( [ 'show_ui' => true ], 'objects' );
+// Address fields live in the block editor, so only REST-enabled types qualify.
+$post_types = array_filter(
+	get_post_types(
+		[
+			'show_ui'      => true,
+			'show_in_rest' => true,
+		],
+		'objects'
+	),
+	static fn( $post_type ) => 'attachment' !== $post_type->name && ! str_starts_with( $post_type->name, 'wp_' )
+);
+$selected   = $settings['post_types'] ? $settings['post_types'] : [ '' ];
+$field_name = $option . '[post_types][]';
 ?>
 <h2><?php esc_html_e( 'Google Maps Platform', 'viget-google-maps-block' ); ?></h2>
 <table class="form-table" role="presentation">
@@ -75,18 +87,63 @@ $post_types = get_post_types( [ 'show_ui' => true ], 'objects' );
 		</td>
 	</tr>
 	<tr>
-		<th scope="row"><?php esc_html_e( 'Post types on maps', 'viget-google-maps-block' ); ?></th>
+		<th scope="row"><?php esc_html_e( 'Allowed Post Types', 'viget-google-maps-block' ); ?></th>
 		<td>
-			<fieldset>
-				<legend class="screen-reader-text"><?php esc_html_e( 'Post types on maps', 'viget-google-maps-block' ); ?></legend>
-				<?php foreach ( $post_types as $post_type ) : ?>
-					<label>
-						<input type="checkbox" name="<?php echo esc_attr( $option ); ?>[post_types][]" value="<?php echo esc_attr( $post_type->name ); ?>" <?php checked( in_array( $post_type->name, $settings['post_types'], true ) ); ?>>
-						<?php echo esc_html( $post_type->labels->name ); ?>
-					</label><br>
-				<?php endforeach; ?>
+			<fieldset class="vgtgmb-post-types">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Allowed Post Types', 'viget-google-maps-block' ); ?></legend>
+				<div data-vgtgmb-post-types>
+					<?php foreach ( $selected as $index => $current ) : ?>
+						<p data-vgtgmb-post-type>
+							<select name="<?php echo esc_attr( $field_name ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: row number. */ __( 'Post type %d', 'viget-google-maps-block' ), $index + 1 ) ); ?>">
+								<option value=""><?php esc_html_e( 'Select a post type', 'viget-google-maps-block' ); ?></option>
+								<?php foreach ( $post_types as $post_type ) : ?>
+									<option value="<?php echo esc_attr( $post_type->name ); ?>" <?php selected( $current, $post_type->name ); ?>><?php echo esc_html( $post_type->labels->name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<button type="button" class="button button-small" data-vgtgmb-remove-post-type aria-label="<?php esc_attr_e( 'Remove post type', 'viget-google-maps-block' ); ?>">&minus;</button>
+						</p>
+					<?php endforeach; ?>
+				</div>
+				<p><button type="button" class="button" data-vgtgmb-add-post-type><?php esc_html_e( 'Add Post Type', 'viget-google-maps-block' ); ?></button></p>
 				<p class="description"><?php esc_html_e( 'These post types get address fields and are geocoded in the background.', 'viget-google-maps-block' ); ?></p>
 			</fieldset>
+			<script>
+				( () => {
+					const list = document.querySelector( '[data-vgtgmb-post-types]' );
+
+					const renumber = () => list.querySelectorAll( 'select' ).forEach( ( select, index ) => {
+						select.setAttribute( 'aria-label', select.getAttribute( 'aria-label' ).replace( /\d+$/, index + 1 ) );
+					} );
+
+					document.querySelector( '[data-vgtgmb-add-post-type]' ).addEventListener( 'click', () => {
+						const row = list.lastElementChild.cloneNode( true );
+						row.querySelector( 'select' ).value = '';
+						list.append( row );
+						renumber();
+						row.querySelector( 'select' ).focus();
+					} );
+
+					list.addEventListener( 'click', ( event ) => {
+						const button = event.target.closest( '[data-vgtgmb-remove-post-type]' );
+
+						if ( ! button ) {
+							return;
+						}
+
+						const row = button.closest( '[data-vgtgmb-post-type]' );
+
+						// Keep one row so the field still submits.
+						if ( list.children.length > 1 ) {
+							row.remove();
+						} else {
+							row.querySelector( 'select' ).value = '';
+						}
+
+						renumber();
+						document.querySelector( '[data-vgtgmb-add-post-type]' ).focus();
+					} );
+				} )();
+			</script>
 		</td>
 	</tr>
 	<tr>

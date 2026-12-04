@@ -52,7 +52,7 @@ class SettingsTest extends VGTGMB_TestCase {
 
 		$this->assertSame( 'abc', $output['browser_key'] );
 		$this->assertFalse( $output['features']['clustering'] );
-		$this->assertTrue( $output['features']['search'] );
+		$this->assertTrue( $output['features']['url_state'] );
 	}
 
 	/**

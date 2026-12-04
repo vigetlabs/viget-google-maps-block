@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "viget-maps/location-template",
+  "version": "1.1.0",
+  "category": "widgets",
+  "textdomain": "viget-google-maps-block",
+  "title": "Location Template",
+  "icon": "id-alt",
+  "description": "The card for each location in the results. Add location fields and other blocks.",
+  "parent": [
+    "viget-maps/map-results"
+  ],
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "reusable": false,
+    "inserter": false,
+    "className": true
+  },
+  "editorScript": "file:./index.js",
+  "usesContext": [
+    "viget-maps/units"
+  ]
+}

@@ -77,18 +77,14 @@ class Settings {
 
 	/**
 	 * Features that can be turned off site-wide. Blocks can turn them off again per map.
+	 * Search, Use My Location, distance, directions and the info window are blocks.
 	 *
 	 * @return array
 	 */
 	public static function feature_choices(): array {
 		return [
 			'clustering'       => __( 'Cluster nearby markers', 'viget-google-maps-block' ),
-			'search'           => __( 'Location search', 'viget-google-maps-block' ),
-			'geolocation'      => __( '"Use my location" button', 'viget-google-maps-block' ),
-			'distance'         => __( 'Show distance on results', 'viget-google-maps-block' ),
 			'list_follows_map' => __( 'Results follow the map', 'viget-google-maps-block' ),
-			'info_window'      => __( 'Info window when a marker is selected', 'viget-google-maps-block' ),
-			'directions'       => __( 'Directions link', 'viget-google-maps-block' ),
 			'url_state'        => __( 'Keep search and map position in the URL', 'viget-google-maps-block' ),
 			'autocomplete'     => __( 'Address autocomplete in the editor (needs the Places API on the browser key)', 'viget-google-maps-block' ),
 			'debug_log'        => __( 'Detailed log (errors are always logged)', 'viget-google-maps-block' ),
@@ -309,7 +305,7 @@ class Settings {
 				}
 			}
 
-			$output['post_types']    = array_values( array_filter( array_map( 'sanitize_key', (array) ( $input['post_types'] ?? [] ) ) ) );
+			$output['post_types']    = array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) ( $input['post_types'] ?? [] ) ) ) ) );
 			$output['location_type'] = ! empty( $input['location_type'] );
 			$output['units']         = 'km' === ( $input['units'] ?? '' ) ? 'km' : 'mi';
 			$output['source']        = sanitize_key( $input['source'] ?? $defaults['source'] );
@@ -322,6 +318,9 @@ class Settings {
 				}
 			}
 		}
+
+		// Drops features that became blocks in 1.1.
+		$output['features'] = array_intersect_key( (array) $output['features'], self::feature_choices() );
 
 		if ( \in_array( 'geocoding', $sections, true ) ) {
 			$output['daily_limit']      = max( 0, absint( $input['daily_limit'] ?? $defaults['daily_limit'] ) );

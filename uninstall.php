@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-foreach ( [ 'vgtgmb_settings', 'vgtgmb_geocoder_stats', 'vgtgmb_geocoder_pauses', 'vgtgmb_geocoder_salt', 'vgtgmb_cache_version', 'vgtgmb_db_version', 'vgtgmb_log', 'vgtgmb_queue_lock', 'vgtgmb_server_key_hash' ] as $vgtgmb_option ) {
+foreach ( [ 'vgtgmb_settings', 'vgtgmb_geocoder_stats', 'vgtgmb_geocoder_pauses', 'vgtgmb_geocoder_salt', 'vgtgmb_cache_version', 'vgtgmb_db_version', 'vgtgmb_log', 'vgtgmb_queue_lock', 'vgtgmb_server_key_hash', 'vgtgmb_card_templates' ] as $vgtgmb_option ) {
 	delete_option( $vgtgmb_option );
 }
 

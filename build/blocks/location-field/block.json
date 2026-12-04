@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "viget-maps/location-field",
+  "version": "1.1.0",
+  "category": "widgets",
+  "textdomain": "viget-google-maps-block",
+  "title": "Location Field",
+  "icon": "editor-code",
+  "description": "Any other value from the location's data, by key. Hidden when empty.",
+  "ancestor": [
+    "viget-maps/location-template",
+    "viget-maps/map-info-window"
+  ],
+  "attributes": {
+    "key": {
+      "type": "string",
+      "default": ""
+    },
+    "prefix": {
+      "type": "string",
+      "default": ""
+    },
+    "suffix": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "className": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "text": true,
+      "background": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php",
+  "usesContext": [
+    "viget-maps/sample",
+    "viget-maps/units"
+  ]
+}

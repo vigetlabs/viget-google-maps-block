@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "viget-maps/map-info-window",
+  "version": "1.1.0",
+  "category": "widgets",
+  "textdomain": "viget-google-maps-block",
+  "title": "Map Info Window",
+  "icon": "format-chat",
+  "description": "Opens over a marker when it's selected. Leave it empty to show the result card, or add location fields to design it.",
+  "parent": [
+    "viget-maps/map"
+  ],
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

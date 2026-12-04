@@ -120,6 +120,11 @@ class REST {
 						'type'    => 'string',
 						'default' => '',
 					],
+					'template' => [
+						'type'    => 'string',
+						'default' => '',
+						'pattern' => '^([a-f0-9]{32})?$',
+					],
 				],
 			]
 		);
@@ -280,6 +285,7 @@ class REST {
 					'heading'  => (string) $request['heading'],
 					'features' => Map::features( $features ),
 					'units'    => $units,
+					'template' => (string) $request['template'],
 				]
 			)
 		);
@@ -303,10 +309,6 @@ class REST {
 
 		if ( '' === $query || mb_strlen( $query ) > 200 ) {
 			return new \WP_Error( 'vgtgmb_invalid', __( 'Enter a city, address or postal code.', 'viget-google-maps-block' ), [ 'status' => 400 ] );
-		}
-
-		if ( ! vgtgmb()->settings->feature( 'search' ) ) {
-			return new \WP_Error( 'vgtgmb_disabled', __( 'Search is turned off.', 'viget-google-maps-block' ), [ 'status' => 403 ] );
 		}
 
 		$country = strtoupper( substr( sanitize_key( (string) $request['country'] ), 0, 2 ) );

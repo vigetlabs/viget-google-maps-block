@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T03:05:02+00:00\n"
-"Project-Id-Version: Viget Google Maps Block 0.1.0\n"
+"POT-Creation-Date: 2026-12-04T16:19:36+00:00\n"
+"Project-Id-Version: Viget Google Maps Block 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
 "X-Domain: viget-google-maps-block\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,6 +39,43 @@ msgstr ""
 msgid "https://www.viget.com/"
 msgstr ""
 
+#: build/blocks/location-link/render.php:32
+#: templates/location-card.php:55
+msgid "Phone:"
+msgstr ""
+
+#: build/blocks/location-link/render.php:38
+#: templates/location-card.php:62
+msgid "Email:"
+msgstr ""
+
+#: build/blocks/location-link/render.php:43
+#: templates/location-card.php:81
+#: build/blocks/location-link/index.js:1
+msgid "Directions"
+msgstr ""
+
+#. translators: %s: location name.
+#: build/blocks/location-link/render.php:45
+#: templates/location-card.php:84
+#, php-format
+msgid "to %s (opens in a new tab)"
+msgstr ""
+
+#: build/blocks/location-link/render.php:50
+#: templates/location-card.php:69
+#: build/blocks/location-link/index.js:1
+#: build/editor/index.js:1
+msgid "Website"
+msgstr ""
+
+#. translators: %s: location name.
+#: build/blocks/location-link/render.php:52
+#: templates/location-card.php:72
+#, php-format
+msgid "for %s (opens in a new tab)"
+msgstr ""
+
 #: build/blocks/map-canvas/render.php:34
 msgid "Map of locations"
 msgstr ""
@@ -49,17 +86,22 @@ msgstr ""
 msgid "All %s"
 msgstr ""
 
-#: build/blocks/map-search/render.php:29
+#: build/blocks/map-locate/render.php:18
+#: build/blocks/map-locate/index.js:1
+msgid "Use my location"
+msgstr ""
+
+#: build/blocks/map-search/render.php:23
 #: build/blocks/map-search/index.js:1
 msgid "Find locations near"
 msgstr ""
 
-#: build/blocks/map-search/render.php:30
+#: build/blocks/map-search/render.php:24
 #: build/blocks/map-search/index.js:1
 msgid "City, address or postal code"
 msgstr ""
 
-#: build/blocks/map-search/render.php:31
+#: build/blocks/map-search/render.php:25
 #: build/blocks/map-search/index.js:1
 msgid "Search"
 msgstr ""
@@ -201,6 +243,13 @@ msgstr ""
 
 #: includes/class-admin.php:285
 msgid "Open settings"
+msgstr ""
+
+#. translators: %s: location name.
+#: includes/class-card-template.php:229
+#: templates/location-card.php:97
+#, php-format
+msgid "Show %s on the map"
 msgstr ""
 
 #: includes/class-geocoder.php:135
@@ -536,7 +585,7 @@ msgid "Your location couldn’t be found. Search by city, address or postal code
 msgstr ""
 
 #: includes/class-map.php:218
-#: includes/class-rest.php:305
+#: includes/class-rest.php:311
 msgid "Enter a city, address or postal code."
 msgstr ""
 
@@ -560,31 +609,32 @@ msgstr ""
 msgid "Your location"
 msgstr ""
 
-#: includes/class-map.php:429
+#: includes/class-map.php:431
 #: build/blocks/map-results-count/index.js:1
 msgid "No locations found"
 msgstr ""
 
-#: includes/class-map.php:430
+#: includes/class-map.php:432
 #: build/blocks/map-results-count/index.js:1
 msgid "Showing 1 location"
 msgstr ""
 
-#: includes/class-map.php:431
+#: includes/class-map.php:433
 #: build/blocks/map-results-count/index.js:1
 msgid "Showing {start}–{end} of {total} locations"
 msgstr ""
 
-#: includes/class-map.php:483
+#: includes/class-map.php:485
+#: build/blocks/map-no-results/index.js:1
 msgid "No locations match. Try zooming out or clearing filters."
 msgstr ""
 
-#: includes/class-map.php:483
+#: includes/class-map.php:485
 msgid "No locations yet."
 msgstr ""
 
 #. translators: %s: number of locations.
-#: includes/class-map.php:487
+#: includes/class-map.php:489
 #, php-format
 msgid "%s location"
 msgid_plural "%s locations"
@@ -592,20 +642,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: distance in miles.
-#: includes/class-map.php:504
+#: includes/class-map.php:506
 #, php-format
 msgid "%s mi away"
 msgstr ""
 
 #. translators: %s: distance in kilometers.
-#: includes/class-map.php:508
+#: includes/class-map.php:510
 #, php-format
 msgid "%s km away"
 msgstr ""
 
 #: includes/class-post-type.php:55
 #: includes/class-post-type.php:65
-#: views/admin/settings-general.php:66
+#: views/admin/settings-general.php:78
 #: views/admin/tools.php:21
 #: build/blocks/map/index.js:1
 msgid "Locations"
@@ -684,74 +734,53 @@ msgstr ""
 msgid "Not found."
 msgstr ""
 
-#: includes/class-rest.php:309
-msgid "Search is turned off."
-msgstr ""
-
-#: includes/class-rest.php:380
+#: includes/class-rest.php:382
 msgid "Visitor search rate limit reached."
 msgstr ""
 
-#: includes/class-settings.php:85
+#: includes/class-settings.php:86
 msgid "Cluster nearby markers"
 msgstr ""
 
-#: includes/class-settings.php:86
-msgid "Location search"
-msgstr ""
-
 #: includes/class-settings.php:87
-msgid "\"Use my location\" button"
-msgstr ""
-
-#: includes/class-settings.php:88
-msgid "Show distance on results"
-msgstr ""
-
-#: includes/class-settings.php:89
 msgid "Results follow the map"
 msgstr ""
 
-#: includes/class-settings.php:90
-msgid "Info window when a marker is selected"
-msgstr ""
-
-#: includes/class-settings.php:91
-msgid "Directions link"
-msgstr ""
-
-#: includes/class-settings.php:92
+#: includes/class-settings.php:88
 msgid "Keep search and map position in the URL"
 msgstr ""
 
-#: includes/class-settings.php:93
+#: includes/class-settings.php:89
 msgid "Address autocomplete in the editor (needs the Places API on the browser key)"
 msgstr ""
 
-#: includes/class-settings.php:94
+#: includes/class-settings.php:90
 msgid "Detailed log (errors are always logged)"
 msgstr ""
 
-#: includes/class-settings.php:217
+#: includes/class-settings.php:213
 msgid "General"
 msgstr ""
 
-#: includes/class-settings.php:218
+#: includes/class-settings.php:214
 #: build/blocks/map/index.js:2
 msgid "Features"
 msgstr ""
 
-#: includes/class-settings.php:219
+#: includes/class-settings.php:215
 msgid "Geocoding"
 msgstr ""
 
-#: includes/class-settings.php:256
-#: includes/class-settings.php:257
+#: includes/class-settings.php:252
+#: includes/class-settings.php:253
 #: includes/class-templates.php:177
 msgid "Google Maps"
 msgstr ""
 
-#: includes/class-settings.php:277
+#: includes/class-settings.php:273
+#: build/blocks/location-field/index.js:1
+#: build/blocks/location-link/index.js:1
+#: build/blocks/location-title/index.js:1
 msgid "Settings"
 msgstr ""
 
@@ -821,68 +850,29 @@ msgstr ""
 msgid "Clear filters"
 msgstr ""
 
-#: templates/location-card.php:56
-msgid "Phone:"
-msgstr ""
-
-#: templates/location-card.php:63
-msgid "Email:"
-msgstr ""
-
-#: templates/location-card.php:70
-#: build/editor/index.js:1
-msgid "Website"
-msgstr ""
-
-#. translators: %s: location name.
-#: templates/location-card.php:73
-#, php-format
-msgid "for %s (opens in a new tab)"
-msgstr ""
-
-#: templates/location-card.php:82
-msgid "Directions"
-msgstr ""
-
-#. translators: %s: location name.
-#: templates/location-card.php:85
-#, php-format
-msgid "to %s (opens in a new tab)"
-msgstr ""
-
-#. translators: %s: location name.
-#: templates/location-card.php:98
-#, php-format
-msgid "Show %s on the map"
-msgstr ""
-
-#: templates/results.php:44
+#: templates/results.php:47
 msgid "Also serving this area"
 msgstr ""
 
-#: templates/results.php:69
+#: templates/results.php:78
 msgid "Results pages"
 msgstr ""
 
-#: templates/results.php:71
+#: templates/results.php:80
 msgid "Previous"
 msgstr ""
 
 #. translators: 1: current page, 2: page count.
-#: templates/results.php:76
+#: templates/results.php:85
 #, php-format
 msgid "Page %1$s of %2$s"
 msgstr ""
 
-#: templates/results.php:80
+#: templates/results.php:89
 msgid "Next"
 msgstr ""
 
-#: templates/search.php:45
-msgid "Use my location"
-msgstr ""
-
-#: templates/search.php:49
+#: templates/search.php:43
 msgid "Clear search"
 msgstr ""
 
@@ -911,6 +901,10 @@ msgstr ""
 msgid "Map blocks can turn these off again for a single map."
 msgstr ""
 
+#: views/admin/settings-features.php:31
+msgid "Search, Use My Location, distance, directions and the info window are blocks. Add or remove them in the Map block."
+msgstr ""
+
 #: views/admin/settings-general.php:19
 msgid "Browser API key"
 msgstr ""
@@ -931,44 +925,77 @@ msgstr ""
 msgid "Applies your cloud-based map style. Required for Advanced Markers."
 msgstr ""
 
-#: views/admin/settings-general.php:34
+#: views/admin/settings-general.php:46
 msgid "Google Maps Platform"
 msgstr ""
 
 #. translators: %s: constant name.
-#: views/admin/settings-general.php:57
+#: views/admin/settings-general.php:69
 #, php-format
 msgid "Set by %s."
 msgstr ""
 
-#: views/admin/settings-general.php:69
+#: views/admin/settings-general.php:81
 msgid "Location post type"
 msgstr ""
 
-#: views/admin/settings-general.php:73
+#: views/admin/settings-general.php:85
 msgid "Register the built-in Locations post type"
 msgstr ""
 
-#: views/admin/settings-general.php:78
-#: views/admin/settings-general.php:81
+#: views/admin/settings-general.php:90
+#: views/admin/settings-general.php:93
 msgid "Post types on maps"
 msgstr ""
 
-#: views/admin/settings-general.php:88
+#. translators: %d: row number.
+#: views/admin/settings-general.php:97
+#, php-format
+msgid "Post type %d"
+msgstr ""
+
+#. translators: %d: row number.
+#: views/admin/settings-general.php:98
+msgid "Select a post type"
+msgstr ""
+
+#: views/admin/settings-general.php:103
+msgid "Remove post type"
+msgstr ""
+
+#: views/admin/settings-general.php:107
+msgid "Add Post Type"
+msgstr ""
+
+#: views/admin/settings-general.php:108
 msgid "These post types get address fields and are geocoded in the background."
 msgstr ""
 
-#: views/admin/settings-general.php:93
+#: views/admin/settings-general.php:110
+msgid "The post type needs the block editor (show_in_rest) and custom-fields support."
+msgstr ""
+
+#: views/admin/settings-general.php:111
+msgid "Each post gets a Location panel in the editor sidebar. A pin needs a street and city, or a latitude and longitude."
+msgstr ""
+
+#. translators: %s: filter name.
+#: views/admin/settings-general.php:115
+#, php-format
+msgid "To use address fields a post type already has, map them with the %s filter."
+msgstr ""
+
+#: views/admin/settings-general.php:160
 #: build/blocks/map/index.js:2
 msgid "Distance units"
 msgstr ""
 
-#: views/admin/settings-general.php:96
+#: views/admin/settings-general.php:163
 #: build/blocks/map/index.js:2
 msgid "Miles"
 msgstr ""
 
-#: views/admin/settings-general.php:97
+#: views/admin/settings-general.php:164
 #: build/blocks/map/index.js:2
 msgid "Kilometers"
 msgstr ""
@@ -1065,6 +1092,68 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
+#: build/blocks/location-address/index.js:1
+msgid "123 Main Street"
+msgstr ""
+
+#: build/blocks/location-address/index.js:1
+msgid "City, ST 12345"
+msgstr ""
+
+#: build/blocks/location-distance/index.js:1
+msgid "2.4 mi away"
+msgstr ""
+
+#: build/blocks/location-field/index.js:1
+msgid "Key"
+msgstr ""
+
+#: build/blocks/location-field/index.js:1
+msgid "A key in the location data, such as one added with the vgtgmb_location filter."
+msgstr ""
+
+#: build/blocks/location-field/index.js:1
+msgid "Before"
+msgstr ""
+
+#: build/blocks/location-field/index.js:1
+msgid "After"
+msgstr ""
+
+#: build/blocks/location-field/index.js:1
+msgid "Choose a key"
+msgstr ""
+
+#: build/blocks/location-link/index.js:1
+#: build/editor/index.js:1
+msgid "Phone"
+msgstr ""
+
+#: build/blocks/location-link/index.js:1
+#: build/editor/index.js:1
+msgid "Email"
+msgstr ""
+
+#: build/blocks/location-link/index.js:1
+msgid "Link to"
+msgstr ""
+
+#: build/blocks/location-template/index.js:1
+msgid "Location card"
+msgstr ""
+
+#: build/blocks/location-title/index.js:1
+msgid "Link to the location"
+msgstr ""
+
+#: build/blocks/location-title/index.js:1
+msgid "Only when the location has its own page."
+msgstr ""
+
+#: build/blocks/location-title/index.js:1
+msgid "Location name"
+msgstr ""
+
 #: build/blocks/map-canvas/index.js:1
 msgid "Height"
 msgstr ""
@@ -1112,6 +1201,14 @@ msgstr ""
 msgid "Map Filters"
 msgstr ""
 
+#: build/blocks/map-info-window/index.js:1
+msgid "Info window"
+msgstr ""
+
+#: build/blocks/map-info-window/index.js:1
+msgid "Info window: shows the result card. Add blocks to design a different one."
+msgstr ""
+
 #: build/blocks/map-results-count/index.js:1
 msgid "No results"
 msgstr ""
@@ -1132,6 +1229,18 @@ msgstr ""
 #: build/blocks/map-results-count/index.js:2
 #, js-format
 msgid "Tokens: %s. Leave blank for the default."
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "Map Results"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "Cards use the location-card.php template. Design them with blocks instead?"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "Design with blocks"
 msgstr ""
 
 #: build/blocks/map-results/index.js:1
@@ -1274,14 +1383,6 @@ msgid "—"
 msgstr ""
 
 #: build/editor/index.js:1
-msgid "Phone"
-msgstr ""
-
-#: build/editor/index.js:1
-msgid "Email"
-msgstr ""
-
-#: build/editor/index.js:1
 msgid "Pin location"
 msgstr ""
 
@@ -1301,6 +1402,66 @@ msgstr ""
 #: build/editor/index.js:2
 #, js-format
 msgid "Map: %s"
+msgstr ""
+
+#: build/blocks/location-address/block.json
+msgctxt "block title"
+msgid "Location Address"
+msgstr ""
+
+#: build/blocks/location-address/block.json
+msgctxt "block description"
+msgid "The location's street address."
+msgstr ""
+
+#: build/blocks/location-distance/block.json
+msgctxt "block title"
+msgid "Location Distance"
+msgstr ""
+
+#: build/blocks/location-distance/block.json
+msgctxt "block description"
+msgid "How far the location is from a search or the visitor. Shown only after one."
+msgstr ""
+
+#: build/blocks/location-field/block.json
+msgctxt "block title"
+msgid "Location Field"
+msgstr ""
+
+#: build/blocks/location-field/block.json
+msgctxt "block description"
+msgid "Any other value from the location's data, by key. Hidden when empty."
+msgstr ""
+
+#: build/blocks/location-link/block.json
+msgctxt "block title"
+msgid "Location Link"
+msgstr ""
+
+#: build/blocks/location-link/block.json
+msgctxt "block description"
+msgid "A link from the location: phone, email, website or directions."
+msgstr ""
+
+#: build/blocks/location-template/block.json
+msgctxt "block title"
+msgid "Location Template"
+msgstr ""
+
+#: build/blocks/location-template/block.json
+msgctxt "block description"
+msgid "The card for each location in the results. Add location fields and other blocks."
+msgstr ""
+
+#: build/blocks/location-title/block.json
+msgctxt "block title"
+msgid "Location Title"
+msgstr ""
+
+#: build/blocks/location-title/block.json
+msgctxt "block description"
+msgid "The location's name."
 msgstr ""
 
 #: build/blocks/map-canvas/block.json
@@ -1323,6 +1484,36 @@ msgctxt "block description"
 msgid "Dropdowns for the taxonomies chosen on the Map block."
 msgstr ""
 
+#: build/blocks/map-info-window/block.json
+msgctxt "block title"
+msgid "Map Info Window"
+msgstr ""
+
+#: build/blocks/map-info-window/block.json
+msgctxt "block description"
+msgid "Opens over a marker when it's selected. Leave it empty to show the result card, or add location fields to design it."
+msgstr ""
+
+#: build/blocks/map-locate/block.json
+msgctxt "block title"
+msgid "Use My Location"
+msgstr ""
+
+#: build/blocks/map-locate/block.json
+msgctxt "block description"
+msgid "A button that centers the map on the visitor's location. Hidden when the browser can't share it."
+msgstr ""
+
+#: build/blocks/map-no-results/block.json
+msgctxt "block title"
+msgid "No Results"
+msgstr ""
+
+#: build/blocks/map-no-results/block.json
+msgctxt "block description"
+msgid "Shown in Map Results when nothing matches."
+msgstr ""
+
 #: build/blocks/map-results-count/block.json
 msgctxt "block title"
 msgid "Map Results Count"
@@ -1340,7 +1531,7 @@ msgstr ""
 
 #: build/blocks/map-results/block.json
 msgctxt "block description"
-msgid "The list of locations. Follows the map, search and filters."
+msgid "The list of locations. Follows the map, search and filters. Design the card with the Location Template inside."
 msgstr ""
 
 #: build/blocks/map-search/block.json

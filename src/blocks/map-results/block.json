@@ -2,16 +2,22 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "viget-maps/map-results",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "Map Results",
 	"category": "widgets",
 	"icon": "list-view",
-	"description": "The list of locations. Follows the map, search and filters.",
+	"description": "The list of locations. Follows the map, search and filters. Design the card with the Location Template inside.",
 	"ancestor": [ "viget-maps/map" ],
 	"textdomain": "viget-google-maps-block",
 	"attributes": {
-		"headingLevel": { "type": "number", "default": 3 },
-		"showCount": { "type": "boolean", "default": true }
+		"headingLevel": {
+			"type": "number",
+			"default": 3
+		},
+		"scroll": {
+			"type": "boolean",
+			"default": true
+		}
 	},
 	"usesContext": [
 		"viget-maps/source",
@@ -23,10 +29,21 @@
 		"viget-maps/units",
 		"viget-maps/useFacetWP"
 	],
+	"allowedBlocks": [
+		"viget-maps/location-template",
+		"viget-maps/map-no-results"
+	],
 	"supports": {
 		"html": false,
-		"spacing": { "margin": true, "padding": true },
-		"color": { "background": true, "text": true, "link": true }
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		}
 	},
 	"editorScript": "file:./index.js",
 	"render": "file:./render.php"

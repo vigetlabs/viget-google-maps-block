@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "viget-maps/map",
 	"version": "1.0.0",
-	"title": "Map",
+	"title": "Location Map",
 	"category": "widgets",
 	"icon": "location-alt",
 	"description": "A Google Map of locations with search, filters and a results list.",
@@ -54,7 +54,11 @@
 		"layout": {
 			"allowSwitching": false,
 			"allowInheriting": false,
-			"default": { "type": "flex", "orientation": "vertical" }
+			"default": {
+				"type": "flex",
+				"orientation": "vertical",
+				"justifyContent": "stretch"
+			}
 		}
 	},
 	"editorScript": "file:./index.js",

@@ -4,7 +4,7 @@
  *
  * Override: copy to {theme}/viget-google-maps-block/results.php.
  *
- * @version 1.0.0
+ * @version 1.1.0
  *
  * @var array $args {
  *     @type array[] $locations Locations on this page.
@@ -17,6 +17,8 @@
  *     @type array   $features  Enabled features.
  *     @type string  $units     mi or km.
  *     @type string  $heading   Card heading tag.
+ *     @type callable $render_card  Optional. Renders a card from the block template.
+ *     @type callable $render_empty Optional. Renders the No Results block.
  * }
  *
  * @package Viget\GoogleMapsBlock
@@ -33,6 +35,7 @@ $groups = [
 	'points' => array_filter( $args['locations'], static fn( $location ) => Location::PRECISION_POINT === $location['precision'] ),
 	'areas'  => array_filter( $args['locations'], static fn( $location ) => Location::PRECISION_POINT !== $location['precision'] ),
 ];
+$empty  = ! $args['locations'] && isset( $args['render_empty'] ) ? $args['render_empty']() : '';
 ?>
 <?php $areas_label = wp_unique_id( 'vgtgmb-areas-label-' ); ?>
 <?php if ( $args['locations'] ) : ?>
@@ -47,20 +50,26 @@ $groups = [
 			<?php foreach ( $locations as $location ) : ?>
 				<li class="vgtgmb-results__item" data-location-id="<?php echo esc_attr( $location['id'] ); ?>">
 					<?php
-					vgtgmb()->templates->render(
-						'location-card',
-						[
-							'location' => $location,
-							'features' => $args['features'],
-							'units'    => $args['units'],
-							'heading'  => $args['heading'],
-						]
-					);
+					if ( isset( $args['render_card'] ) ) {
+						echo $args['render_card']( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered blocks.
+					} else {
+						vgtgmb()->templates->render(
+							'location-card',
+							[
+								'location' => $location,
+								'features' => $args['features'],
+								'units'    => $args['units'],
+								'heading'  => $args['heading'],
+							]
+						);
+					}
 					?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 	<?php endforeach; ?>
+<?php elseif ( '' !== $empty ) : ?>
+	<div class="vgtgmb-results__empty"><?php echo $empty; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered blocks. ?></div>
 <?php else : ?>
 	<p class="vgtgmb-results__empty"><?php echo esc_html( Map::status_text( 0, $args['has_query'] ) ); ?></p>
 <?php endif; ?>
