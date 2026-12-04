@@ -62,6 +62,9 @@ This plugin connects to:
 * Design result cards and the info window with blocks: Location Template, Location Result, Title, Address, Distance, Link and Field, plus core blocks.
 * New Use My Location, Map Info Window and No Results blocks.
 * Allowed Post Types are chosen from dropdowns.
+* Editor previews: sample result cards, a static map of the default view and a Location Field dropdown.
+* Map Canvas, Map Results and Map Filters hold their own settings.
+* Fix: `wp vgtgmb clear-cache` runs under its documented name.
 
 = 1.0.0 =
 * Initial release.

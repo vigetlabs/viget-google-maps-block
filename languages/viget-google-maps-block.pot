@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-04T16:19:36+00:00\n"
+"POT-Creation-Date: 2026-12-04T21:23:48+00:00\n"
 "Project-Id-Version: Viget Google Maps Block 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
 "X-Domain: viget-google-maps-block\n"
@@ -82,7 +82,8 @@ msgstr ""
 
 #. translators: %s: taxonomy name, plural.
 #: build/blocks/map-filters/render.php:45
-#, php-format
+#: build/blocks/map-filters/index.js:2
+#, js-format,php-format
 msgid "All %s"
 msgstr ""
 
@@ -245,8 +246,20 @@ msgstr ""
 msgid "Open settings"
 msgstr ""
 
+#: includes/class-blocks.php:184
+msgid "Downtown Office"
+msgstr ""
+
+#: includes/class-blocks.php:185
+msgid "Riverside Office"
+msgstr ""
+
+#: includes/class-blocks.php:186
+msgid "Lakeview Office"
+msgstr ""
+
 #. translators: %s: location name.
-#: includes/class-card-template.php:229
+#: includes/class-card-template.php:235
 #: templates/location-card.php:97
 #, php-format
 msgid "Show %s on the map"
@@ -643,13 +656,15 @@ msgstr[1] ""
 
 #. translators: %s: distance in miles.
 #: includes/class-map.php:506
-#, php-format
+#: build/blocks/location-distance/index.js:2
+#, js-format,php-format
 msgid "%s mi away"
 msgstr ""
 
 #. translators: %s: distance in kilometers.
 #: includes/class-map.php:510
-#, php-format
+#: build/blocks/location-distance/index.js:3
+#, js-format,php-format
 msgid "%s km away"
 msgstr ""
 
@@ -763,7 +778,7 @@ msgid "General"
 msgstr ""
 
 #: includes/class-settings.php:214
-#: build/blocks/map/index.js:2
+#: build/blocks/map-canvas/index.js:1
 msgid "Features"
 msgstr ""
 
@@ -847,6 +862,7 @@ msgid "Skip the map"
 msgstr ""
 
 #: templates/filters.php:40
+#: build/blocks/map-filters/index.js:2
 msgid "Clear filters"
 msgstr ""
 
@@ -901,10 +917,6 @@ msgstr ""
 msgid "Map blocks can turn these off again for a single map."
 msgstr ""
 
-#: views/admin/settings-features.php:31
-msgid "Search, Use My Location, distance, directions and the info window are blocks. Add or remove them in the Map block."
-msgstr ""
-
 #: views/admin/settings-general.php:19
 msgid "Browser API key"
 msgstr ""
@@ -945,7 +957,7 @@ msgstr ""
 
 #: views/admin/settings-general.php:90
 #: views/admin/settings-general.php:93
-msgid "Post types on maps"
+msgid "Allowed Post Types"
 msgstr ""
 
 #. translators: %d: row number.
@@ -971,32 +983,18 @@ msgstr ""
 msgid "These post types get address fields and are geocoded in the background."
 msgstr ""
 
-#: views/admin/settings-general.php:110
-msgid "The post type needs the block editor (show_in_rest) and custom-fields support."
-msgstr ""
-
-#: views/admin/settings-general.php:111
-msgid "Each post gets a Location panel in the editor sidebar. A pin needs a street and city, or a latitude and longitude."
-msgstr ""
-
-#. translators: %s: filter name.
-#: views/admin/settings-general.php:115
-#, php-format
-msgid "To use address fields a post type already has, map them with the %s filter."
-msgstr ""
-
-#: views/admin/settings-general.php:160
-#: build/blocks/map/index.js:2
+#: views/admin/settings-general.php:150
+#: build/blocks/map-results/index.js:1
 msgid "Distance units"
 msgstr ""
 
-#: views/admin/settings-general.php:163
-#: build/blocks/map/index.js:2
+#: views/admin/settings-general.php:153
+#: build/blocks/map-results/index.js:1
 msgid "Miles"
 msgstr ""
 
-#: views/admin/settings-general.php:164
-#: build/blocks/map/index.js:2
+#: views/admin/settings-general.php:154
+#: build/blocks/map-results/index.js:1
 msgid "Kilometers"
 msgstr ""
 
@@ -1092,16 +1090,20 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: build/blocks/location-address/index.js:1
-msgid "123 Main Street"
+#: build/blocks/location-distance/index.js:3
+msgid "Shows only after a visitor searches or uses their location."
 msgstr ""
 
-#: build/blocks/location-address/index.js:1
-msgid "City, ST 12345"
+#: build/blocks/location-field/index.js:1
+msgid "Field"
 msgstr ""
 
-#: build/blocks/location-distance/index.js:1
-msgid "2.4 mi away"
+#: build/blocks/location-field/index.js:1
+msgid "Choose a field"
+msgstr ""
+
+#: build/blocks/location-field/index.js:1
+msgid "Other (enter a key)"
 msgstr ""
 
 #: build/blocks/location-field/index.js:1
@@ -1113,15 +1115,11 @@ msgid "A key in the location data, such as one added with the vgtgmb_location fi
 msgstr ""
 
 #: build/blocks/location-field/index.js:1
-msgid "Before"
+msgid "Text before"
 msgstr ""
 
 #: build/blocks/location-field/index.js:1
-msgid "After"
-msgstr ""
-
-#: build/blocks/location-field/index.js:1
-msgid "Choose a key"
+msgid "Text after"
 msgstr ""
 
 #: build/blocks/location-link/index.js:1
@@ -1136,10 +1134,6 @@ msgstr ""
 
 #: build/blocks/location-link/index.js:1
 msgid "Link to"
-msgstr ""
-
-#: build/blocks/location-template/index.js:1
-msgid "Location card"
 msgstr ""
 
 #: build/blocks/location-title/index.js:1
@@ -1171,26 +1165,55 @@ msgid "Read by screen readers. Defaults to “Map of locations”."
 msgstr ""
 
 #: build/blocks/map-canvas/index.js:1
+msgid "Turned off in settings."
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Map view"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Default center latitude"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Default center longitude"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Default zoom"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Used when there are no locations to fit."
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Zoom for a single location"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Nearest locations shown after a search"
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
+msgid "Preview of the default view. The live map loads on the site."
+msgstr ""
+
+#: build/blocks/map-canvas/index.js:1
 msgid "The map loads on the site. It isn’t shown in the editor."
 msgstr ""
 
-#. translators: %s: taxonomy names.
 #: build/blocks/map-filters/index.js:2
-#, js-format
-msgid "Dropdowns for: %s"
-msgstr ""
-
-#: build/blocks/map-filters/index.js:2
-msgid "FacetWP is on for this map, so this block is hidden. Use FacetWP facet blocks instead."
-msgstr ""
-
-#: build/blocks/map-filters/index.js:2
-msgid "Choose taxonomies under Filters on the Map block."
-msgstr ""
-
-#: build/blocks/map-filters/index.js:2
-#: build/blocks/map/index.js:2
 msgid "Filters"
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "FacetWP is on for this map, so this block is hidden. Use FacetWP facets instead."
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "These locations have no taxonomies to filter by."
 msgstr ""
 
 #: build/blocks/map-filters/index.js:2
@@ -1198,15 +1221,23 @@ msgid "Show “Clear filters” button"
 msgstr ""
 
 #: build/blocks/map-filters/index.js:2
-msgid "Map Filters"
+msgid "Map Filters: hidden while FacetWP is on."
+msgstr ""
+
+#: build/blocks/map-filters/index.js:2
+msgid "Map Filters: choose taxonomies in the block settings."
 msgstr ""
 
 #: build/blocks/map-info-window/index.js:1
-msgid "Info window"
+msgid "Map Info Window"
 msgstr ""
 
 #: build/blocks/map-info-window/index.js:1
-msgid "Info window: shows the result card. Add blocks to design a different one."
+msgid "Opens when a visitor clicks a map marker."
+msgstr ""
+
+#: build/blocks/map-info-window/index.js:1
+msgid "Opens when a visitor clicks a map marker and shows the result card. Add a Location Result to design a different one."
 msgstr ""
 
 #: build/blocks/map-results-count/index.js:1
@@ -1232,28 +1263,23 @@ msgid "Tokens: %s. Leave blank for the default."
 msgstr ""
 
 #: build/blocks/map-results/index.js:1
-msgid "Map Results"
-msgstr ""
-
-#: build/blocks/map-results/index.js:1
-msgid "Cards use the location-card.php template. Design them with blocks instead?"
-msgstr ""
-
-#: build/blocks/map-results/index.js:1
-msgid "Design with blocks"
-msgstr ""
-
-#: build/blocks/map-results/index.js:1
-#: build/blocks/map/index.js:2
 msgid "Results"
 msgstr ""
 
 #: build/blocks/map-results/index.js:1
-msgid "Show result count"
+msgid "Results per page"
 msgstr ""
 
 #: build/blocks/map-results/index.js:1
-msgid "A hidden count is still announced to screen readers."
+msgid "Site default"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "Scroll inside the map’s height"
+msgstr ""
+
+#: build/blocks/map-results/index.js:1
+msgid "For results beside the map. Turn off for results below it."
 msgstr ""
 
 #: build/blocks/map-search/index.js:1
@@ -1279,55 +1305,15 @@ msgid "Only show these %s"
 msgstr ""
 
 #: build/blocks/map/index.js:2
+msgid "FacetWP"
+msgstr ""
+
+#: build/blocks/map/index.js:2
 msgid "Use FacetWP"
 msgstr ""
 
 #: build/blocks/map/index.js:2
-msgid "FacetWP facets filter the map and results. Add facet blocks inside this Map block."
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Show a dropdown in the Map Filters block."
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Turned off in settings."
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Results per page"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Site default"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Map view"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Default center latitude"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Default center longitude"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Default zoom"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Used when there are no locations to fit."
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Zoom for a single location"
-msgstr ""
-
-#: build/blocks/map/index.js:2
-msgid "Nearest locations shown after a search"
+msgid "FacetWP facets anywhere on this page filter the map and results, and the results use FacetWP pagination."
 msgstr ""
 
 #: build/editor/index.js:1
@@ -1444,6 +1430,16 @@ msgctxt "block description"
 msgid "A link from the location: phone, email, website or directions."
 msgstr ""
 
+#: build/blocks/location-result/block.json
+msgctxt "block title"
+msgid "Location Result"
+msgstr ""
+
+#: build/blocks/location-result/block.json
+msgctxt "block description"
+msgid "Holds one location's fields in a result card or the info window."
+msgstr ""
+
 #: build/blocks/location-template/block.json
 msgctxt "block title"
 msgid "Location Template"
@@ -1546,7 +1542,7 @@ msgstr ""
 
 #: build/blocks/map/block.json
 msgctxt "block title"
-msgid "Map"
+msgid "Location Map"
 msgstr ""
 
 #: build/blocks/map/block.json
