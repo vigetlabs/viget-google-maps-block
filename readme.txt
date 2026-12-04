@@ -11,7 +11,7 @@ Google Maps blocks for any post type: background geocoding, clustering, search, 
 
 == Description ==
 
-* Map, search, filters and results blocks that work together inside one Map block.
+* Map, search, filters and results blocks that work together inside one Location Map block.
 * Uses a built-in Locations post type, or any post type you choose.
 * Geocodes in the background. Coordinates can be set by hand and are never overwritten.
 * Locations with only a city or state show in results when the map covers them.
@@ -41,7 +41,7 @@ Their results, filtered by what they typed. Searches match your own locations fi
 
 = Can I have two maps on a page? =
 
-Not yet. The Map block can be used once per page.
+Not yet. The Location Map block can be used once per page.
 
 = How long are coordinates kept? =
 
@@ -57,6 +57,14 @@ This plugin connects to:
 "Use my location" runs in the visitor's browser. Their position isn't sent to your server or stored.
 
 == Changelog ==
+
+= 1.1.0 =
+* Design result cards and the info window with blocks: Location Template, Location Result, Title, Address, Distance, Link and Field, plus core blocks.
+* New Use My Location, Map Info Window and No Results blocks.
+* Allowed Post Types are chosen from dropdowns.
+* Editor previews: sample result cards, a static map of the default view and a Location Field dropdown.
+* Map Canvas, Map Results and Map Filters hold their own settings.
+* Fix: `wp vgtgmb clear-cache` runs under its documented name.
 
 = 1.0.0 =
 * Initial release.

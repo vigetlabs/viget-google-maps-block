@@ -1,18 +1,40 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import {
+	BlockControls,
+	HeadingLevelDropdown,
+	InnerBlocks,
 	InspectorControls,
 	useBlockProps,
-	HeadingLevelDropdown,
-	BlockControls,
+	useInnerBlocksProps,
 } from '@wordpress/block-editor';
-import { PanelBody, ToggleControl, Disabled } from '@wordpress/components';
-import ServerSideRender from '@wordpress/server-side-render';
+import {
+	PanelBody,
+	RangeControl,
+	SelectControl,
+	ToggleControl,
+} from '@wordpress/components';
 
 import metadata from './block.json';
+import { useMapAttributes } from '../shared/map';
 
-function Edit( { attributes, setAttributes } ) {
-	const blockProps = useBlockProps( { className: 'vgtgmb-results' } );
+export const TEMPLATE = [
+	[ 'viget-maps/location-template' ],
+	[ 'viget-maps/map-no-results' ],
+];
+
+function Edit( { attributes, setAttributes, clientId } ) {
+	const [ map, setMap ] = useMapAttributes( clientId );
+	const { perPage, units } = map;
+	const blockProps = useBlockProps( {
+		className: attributes.scroll
+			? 'vgtgmb-results is-scrollable'
+			: 'vgtgmb-results',
+	} );
+	const innerBlocksProps = useInnerBlocksProps( blockProps, {
+		template: TEMPLATE,
+		renderAppender: false,
+	} );
 
 	return (
 		<>
@@ -27,34 +49,69 @@ function Edit( { attributes, setAttributes } ) {
 			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( 'Results', 'viget-google-maps-block' ) }>
+					<RangeControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __(
+							'Results per page',
+							'viget-google-maps-block'
+						) }
+						min={ 1 }
+						max={ 100 }
+						value={ perPage }
+						onChange={ ( value ) => setMap( { perPage: value } ) }
+					/>
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __(
+							'Distance units',
+							'viget-google-maps-block'
+						) }
+						value={ units }
+						options={ [
+							{
+								value: '',
+								label: __(
+									'Site default',
+									'viget-google-maps-block'
+								),
+							},
+							{
+								value: 'mi',
+								label: __( 'Miles', 'viget-google-maps-block' ),
+							},
+							{
+								value: 'km',
+								label: __(
+									'Kilometers',
+									'viget-google-maps-block'
+								),
+							},
+						] }
+						onChange={ ( value ) => setMap( { units: value } ) }
+					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(
-							'Show result count',
+							'Scroll inside the map’s height',
 							'viget-google-maps-block'
 						) }
 						help={ __(
-							'A hidden count is still announced to screen readers.',
+							'For results beside the map. Turn off for results below it.',
 							'viget-google-maps-block'
 						) }
-						checked={ attributes.showCount }
-						onChange={ ( value ) =>
-							setAttributes( { showCount: value } )
-						}
+						checked={ attributes.scroll }
+						onChange={ ( scroll ) => setAttributes( { scroll } ) }
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<div { ...blockProps }>
-				<Disabled>
-					<ServerSideRender
-						block={ metadata.name }
-						attributes={ attributes }
-						skipBlockSupportAttributes
-					/>
-				</Disabled>
-			</div>
+			<div { ...innerBlocksProps } />
 		</>
 	);
 }
 
-registerBlockType( metadata.name, { edit: Edit } );
+registerBlockType( metadata.name, {
+	edit: Edit,
+	save: () => <InnerBlocks.Content />,
+} );

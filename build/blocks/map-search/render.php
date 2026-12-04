@@ -13,12 +13,6 @@ use Viget\GoogleMapsBlock\Blocks;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-$vgtgmb_map = Blocks::context_attributes( $block );
-
-if ( empty( $vgtgmb_map['features']['search'] ) && empty( $vgtgmb_map['features']['geolocation'] ) ) {
-	return;
-}
 ?>
 <div <?php echo get_block_wrapper_attributes( [ 'class' => 'vgtgmb-search' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by core. ?>>
 	<?php
@@ -30,7 +24,6 @@ if ( empty( $vgtgmb_map['features']['search'] ) && empty( $vgtgmb_map['features'
 			'placeholder' => '' !== $attributes['placeholder'] ? $attributes['placeholder'] : __( 'City, address or postal code', 'viget-google-maps-block' ),
 			'button'      => '' !== $attributes['buttonText'] ? $attributes['buttonText'] : __( 'Search', 'viget-google-maps-block' ),
 			'show_label'  => (bool) $attributes['showLabel'],
-			'features'    => $vgtgmb_map['features'],
 		]
 	);
 	?>

@@ -8,17 +8,20 @@ import {
 	CheckboxControl,
 	FormTokenField,
 	PanelBody,
-	RangeControl,
-	SelectControl,
-	TextControl,
 	ToggleControl,
 	Notice,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 
+import { RESULT_TEMPLATE } from '../shared/templates';
+
 const TEMPLATE = [
-	[ 'viget-maps/map-search' ],
+	[
+		'core/group',
+		{ layout: { type: 'flex', flexWrap: 'wrap' } },
+		[ [ 'viget-maps/map-search' ], [ 'viget-maps/map-locate' ] ],
+	],
 	[ 'viget-maps/map-filters' ],
 	[
 		'core/columns',
@@ -34,11 +37,19 @@ const TEMPLATE = [
 				{ width: '40%' },
 				[
 					[ 'viget-maps/map-results-count' ],
-					[ 'viget-maps/map-results', { showCount: false } ],
+					[
+						'viget-maps/map-results',
+						{},
+						[
+							[ 'viget-maps/location-template' ],
+							[ 'viget-maps/map-no-results' ],
+						],
+					],
 				],
 			],
 		],
 	],
+	[ 'viget-maps/map-info-window', {}, RESULT_TEMPLATE ],
 ];
 
 const settings = window.vgtgmbBlockEditor || {
@@ -86,19 +97,7 @@ function TermsField( { taxonomy, label, value, onChange } ) {
 }
 
 export default function Edit( { attributes, setAttributes } ) {
-	const {
-		postTypes,
-		taxQuery,
-		filterTaxonomies,
-		features,
-		perPage,
-		units,
-		nearestCount,
-		focusZoom,
-		zoom,
-		center,
-		useFacetWP,
-	} = attributes;
+	const { postTypes, taxQuery, useFacetWP } = attributes;
 
 	const selectedTypes = postTypes.length
 		? postTypes
@@ -182,11 +181,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					) ) }
 				</PanelBody>
 
-				<PanelBody
-					title={ __( 'Filters', 'viget-google-maps-block' ) }
-					initialOpen={ false }
-				>
-					{ settings.facetwp && (
+				{ settings.facetwp && (
+					<PanelBody
+						title={ __( 'FacetWP', 'viget-google-maps-block' ) }
+						initialOpen={ false }
+					>
 						<ToggleControl
 							__nextHasNoMarginBottom
 							label={ __(
@@ -194,7 +193,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								'viget-google-maps-block'
 							) }
 							help={ __(
-								'FacetWP facets filter the map and results. Add facet blocks inside this Map block.',
+								'FacetWP facets anywhere on this page filter the map and results, and the results use FacetWP pagination.',
 								'viget-google-maps-block'
 							) }
 							checked={ useFacetWP }
@@ -202,210 +201,8 @@ export default function Edit( { attributes, setAttributes } ) {
 								setAttributes( { useFacetWP: value } )
 							}
 						/>
-					) }
-					{ ! useFacetWP &&
-						taxonomies.map( ( taxonomy ) => (
-							<CheckboxControl
-								key={ taxonomy.slug }
-								__nextHasNoMarginBottom
-								label={ taxonomy.name }
-								help={ __(
-									'Show a dropdown in the Map Filters block.',
-									'viget-google-maps-block'
-								) }
-								checked={ filterTaxonomies.includes(
-									taxonomy.slug
-								) }
-								onChange={ ( checked ) =>
-									setAttributes( {
-										filterTaxonomies: toggleArrayValue(
-											filterTaxonomies,
-											taxonomy.slug,
-											checked
-										),
-									} )
-								}
-							/>
-						) ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Features', 'viget-google-maps-block' ) }
-					initialOpen={ false }
-				>
-					{ Object.entries( settings.features ).map(
-						( [ key, label ] ) => (
-							<ToggleControl
-								key={ key }
-								__nextHasNoMarginBottom
-								label={ label }
-								disabled={ ! settings.siteFeatures[ key ] }
-								help={
-									! settings.siteFeatures[ key ]
-										? __(
-												'Turned off in settings.',
-												'viget-google-maps-block'
-											)
-										: undefined
-								}
-								checked={
-									!! settings.siteFeatures[ key ] &&
-									features[ key ] !== false
-								}
-								onChange={ ( value ) =>
-									setAttributes( {
-										features: {
-											...features,
-											[ key ]: value,
-										},
-									} )
-								}
-							/>
-						)
-					) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Results', 'viget-google-maps-block' ) }
-					initialOpen={ false }
-				>
-					<RangeControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __(
-							'Results per page',
-							'viget-google-maps-block'
-						) }
-						min={ 1 }
-						max={ 100 }
-						value={ perPage }
-						onChange={ ( value ) =>
-							setAttributes( { perPage: value } )
-						}
-					/>
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __(
-							'Distance units',
-							'viget-google-maps-block'
-						) }
-						value={ units }
-						options={ [
-							{
-								value: '',
-								label: __(
-									'Site default',
-									'viget-google-maps-block'
-								),
-							},
-							{
-								value: 'mi',
-								label: __( 'Miles', 'viget-google-maps-block' ),
-							},
-							{
-								value: 'km',
-								label: __(
-									'Kilometers',
-									'viget-google-maps-block'
-								),
-							},
-						] }
-						onChange={ ( value ) =>
-							setAttributes( { units: value } )
-						}
-					/>
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Map view', 'viget-google-maps-block' ) }
-					initialOpen={ false }
-				>
-					<TextControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						type="number"
-						step="any"
-						label={ __(
-							'Default center latitude',
-							'viget-google-maps-block'
-						) }
-						value={ center?.lat ?? '' }
-						onChange={ ( value ) =>
-							setAttributes( {
-								center: {
-									...center,
-									lat: parseFloat( value ) || 0,
-								},
-							} )
-						}
-					/>
-					<TextControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						type="number"
-						step="any"
-						label={ __(
-							'Default center longitude',
-							'viget-google-maps-block'
-						) }
-						value={ center?.lng ?? '' }
-						onChange={ ( value ) =>
-							setAttributes( {
-								center: {
-									...center,
-									lng: parseFloat( value ) || 0,
-								},
-							} )
-						}
-					/>
-					<RangeControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __(
-							'Default zoom',
-							'viget-google-maps-block'
-						) }
-						help={ __(
-							'Used when there are no locations to fit.',
-							'viget-google-maps-block'
-						) }
-						min={ 1 }
-						max={ 18 }
-						value={ zoom }
-						onChange={ ( value ) =>
-							setAttributes( { zoom: value } )
-						}
-					/>
-					<RangeControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __(
-							'Zoom for a single location',
-							'viget-google-maps-block'
-						) }
-						min={ 1 }
-						max={ 20 }
-						value={ focusZoom }
-						onChange={ ( value ) =>
-							setAttributes( { focusZoom: value } )
-						}
-					/>
-					<RangeControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __(
-							'Nearest locations shown after a search',
-							'viget-google-maps-block'
-						) }
-						min={ 1 }
-						max={ 25 }
-						value={ nearestCount }
-						onChange={ ( value ) =>
-							setAttributes( { nearestCount: value } )
-						}
-					/>
-				</PanelBody>
+					</PanelBody>
+				) }
 			</InspectorControls>
 
 			<div { ...innerBlocksProps } />

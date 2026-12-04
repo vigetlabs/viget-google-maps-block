@@ -330,7 +330,7 @@ class ResultsTest extends VGTGMB_TestCase {
 			[
 				'features' => [
 					'clustering' => false,
-					'search'     => true,
+					'url_state'  => true,
 				],
 			]
 		);
@@ -338,12 +338,13 @@ class ResultsTest extends VGTGMB_TestCase {
 		$features = Map::features(
 			[
 				'clustering' => true,
-				'search'     => false,
+				'url_state'  => false,
 			]
 		);
 
 		$this->assertFalse( $features['clustering'] );
-		$this->assertFalse( $features['search'] );
+		$this->assertFalse( $features['url_state'] );
+		$this->assertArrayNotHasKey( 'search', $features, 'Search is a block.' );
 	}
 
 	/**

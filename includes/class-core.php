@@ -76,6 +76,13 @@ class Core {
 	public ?Templates $templates = null;
 
 	/**
+	 * Block card templates.
+	 *
+	 * @var Card_Template|null
+	 */
+	public ?Card_Template $card_template = null;
+
+	/**
 	 * REST instance.
 	 *
 	 * @var REST|null
@@ -129,7 +136,7 @@ class Core {
 	 * @return void
 	 */
 	private function init(): void {
-		foreach ( [ 'settings', 'location-data', 'post-type', 'location', 'geometry', 'index', 'log', 'geocoder', 'queue', 'sources', 'templates', 'url-state', 'map', 'rest', 'blocks', 'facetwp', 'admin', 'github-plugin-updater' ] as $file ) {
+		foreach ( [ 'settings', 'location-data', 'post-type', 'location', 'geometry', 'index', 'log', 'geocoder', 'queue', 'sources', 'templates', 'card-template', 'url-state', 'map', 'rest', 'blocks', 'facetwp', 'admin', 'github-plugin-updater' ] as $file ) {
 			require_once VGTGMB_PLUGIN_PATH . 'includes/class-' . $file . '.php';
 		}
 
@@ -137,18 +144,19 @@ class Core {
 		require_once VGTGMB_PLUGIN_PATH . 'includes/providers/class-google.php';
 		require_once VGTGMB_PLUGIN_PATH . 'includes/providers/class-nominatim.php';
 
-		$this->settings  = new Settings();
-		$this->post_type = new Post_Type();
-		$this->location  = new Location();
-		$this->index     = new Index();
-		$this->geocoder  = new Geocoder();
-		$this->queue     = new Queue();
-		$this->sources   = new Sources();
-		$this->templates = new Templates();
-		$this->rest      = new REST();
-		$this->blocks    = new Blocks();
-		$this->facetwp   = new FacetWP();
-		$this->admin     = new Admin();
+		$this->settings      = new Settings();
+		$this->post_type     = new Post_Type();
+		$this->location      = new Location();
+		$this->index         = new Index();
+		$this->geocoder      = new Geocoder();
+		$this->queue         = new Queue();
+		$this->sources       = new Sources();
+		$this->templates     = new Templates();
+		$this->card_template = new Card_Template();
+		$this->rest          = new REST();
+		$this->blocks        = new Blocks();
+		$this->facetwp       = new FacetWP();
+		$this->admin         = new Admin();
 
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'update_option_' . Settings::OPTION_NAME, [ $this, 'on_settings_change' ], 10, 2 );

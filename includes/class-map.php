@@ -82,7 +82,7 @@ class Map {
 	 * @return array
 	 */
 	public static function features( array $overrides = [] ): array {
-		$features = (array) vgtgmb()->settings->get( 'features' );
+		$features = array_intersect_key( (array) vgtgmb()->settings->get( 'features' ), Settings::feature_choices() );
 
 		foreach ( $overrides as $feature => $enabled ) {
 			if ( isset( $features[ $feature ] ) && ! $enabled ) {
@@ -381,6 +381,8 @@ class Map {
 			],
 			$extra
 		);
+
+		$template_args += Card_Template::results_args( (string) ( $template_args['template'] ?? '' ), $template_args );
 
 		return [
 			'html'     => vgtgmb()->templates->get_html( 'results', $template_args ),

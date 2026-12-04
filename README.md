@@ -31,15 +31,20 @@ define( 'VGTGMB_SERVER_KEY', '...' );  // Geocoding API. Never printed on the pa
 define( 'VGTGMB_MAP_ID', '...' );      // Cloud-based map style.
 ```
 
-Then add a **Map** block to a page. It includes search, the map and results by default. Filters are optional.
+Then add a **Location Map** block to a page. It includes search, the map and results by default. Filters are optional.
 
-Add locations under **Locations**, or point the map at any post type under **Settings → Google Maps → General** and map its meta with `vgtgmb_location_fields`.
+Add locations under **Locations**, or add your own post types under **Settings → Google Maps → General → Allowed Post Types**. An allowed post type:
+
+- Needs `show_in_rest` and `custom-fields` support.
+- Gets a Location panel in the editor sidebar. A pin needs a street and city, or a latitude and longitude.
+- Can use address meta it already has. Map it with `vgtgmb_location_fields`.
 
 ## Features
 
 - Pins for street addresses. PO boxes and city- or state-only locations show in results when the map covers their boundary.
 - Geocoding runs in the background. Manual coordinates override it.
-- Clustering, search, "use my location", distance, directions, info windows and URL state. Turn any off site-wide or per map.
+- Search, "use my location", filters, results and an info window as blocks. Design result cards and the info window with blocks.
+- Clustering, results that follow the map and URL state. Turn any off site-wide or per map.
 - Works with FacetWP when it's active.
 - Theme template overrides at `{theme}/viget-google-maps-block/`.
 - Translation-ready and WPML compatible.

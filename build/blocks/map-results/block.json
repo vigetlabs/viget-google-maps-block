@@ -2,11 +2,11 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "viget-maps/map-results",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "Map Results",
   "category": "widgets",
   "icon": "list-view",
-  "description": "The list of locations. Follows the map, search and filters.",
+  "description": "The list of locations. Follows the map, search and filters. Design the card with the Location Template inside.",
   "ancestor": [
     "viget-maps/map"
   ],
@@ -16,7 +16,7 @@
       "type": "number",
       "default": 3
     },
-    "showCount": {
+    "scroll": {
       "type": "boolean",
       "default": true
     }
@@ -30,6 +30,10 @@
     "viget-maps/perPage",
     "viget-maps/units",
     "viget-maps/useFacetWP"
+  ],
+  "allowedBlocks": [
+    "viget-maps/location-template",
+    "viget-maps/map-no-results"
   ],
   "supports": {
     "html": false,

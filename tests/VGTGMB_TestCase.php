@@ -45,6 +45,9 @@ abstract class VGTGMB_TestCase extends WP_UnitTestCase {
 		vgtgmb()->geocoder->clear_cache();
 		vgtgmb()->geocoder->resume();
 		vgtgmb()->geocoder->reset_stats();
+
+		// Results are cached per request; each test is a new request.
+		( new ReflectionProperty( Viget\GoogleMapsBlock\Map::class, 'results' ) )->setValue( null, [] );
 	}
 
 	/**

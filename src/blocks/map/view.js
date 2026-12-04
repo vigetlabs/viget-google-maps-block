@@ -120,6 +120,10 @@ class LocationMap {
 		this.searchForm = root.querySelector( '[data-vgtgmb-search]' );
 		this.filtersForm = root.querySelector( '[data-vgtgmb-filters]' );
 		this.resultsWrapper = root.querySelector( '.vgtgmb-results' );
+		this.locateButtons = root.querySelectorAll( '[data-vgtgmb-locate]' );
+		this.infoWindowConfig = root.querySelector(
+			'[data-vgtgmb-info-window]'
+		);
 		this.status = root.querySelector( '[data-vgtgmb-status]' );
 		this.counts = root.querySelectorAll( '[data-vgtgmb-count]' );
 
@@ -147,12 +151,14 @@ class LocationMap {
 		this.searchController = null;
 		this.originToken = 0;
 		this.searchCache = new Map();
+		this.cardCache = new Map();
 		this.statusTimer = null;
 
 		root.vgtgmbMap = this;
 
 		this.readUrlState();
 		this.bindSearch();
+		this.bindLocate();
 		this.bindFilters();
 		this.bindResults();
 		this.bindFacetWP();
@@ -623,7 +629,6 @@ class LocationMap {
 		}
 
 		const input = form.querySelector( 'input' );
-		const locate = form.querySelector( '[data-vgtgmb-locate]' );
 
 		form.addEventListener( 'submit', ( event ) => {
 			event.preventDefault();
@@ -643,24 +648,17 @@ class LocationMap {
 				form.reset();
 			}
 		} );
+	}
 
-		if (
-			locate &&
-			this.features.geolocation &&
-			'geolocation' in navigator
-		) {
-			locate.hidden = false;
-			locate.addEventListener( 'click', () => this.locate() );
+	bindLocate() {
+		if ( ! ( 'geolocation' in navigator ) ) {
+			return;
 		}
 
-		if ( ! this.features.search ) {
-			form.querySelector( '.vgtgmb-search__label' )?.setAttribute(
-				'hidden',
-				''
-			);
-			input.hidden = true;
-			form.querySelector( '[type="submit"]' ).hidden = true;
-		}
+		this.locateButtons.forEach( ( button ) => {
+			button.hidden = false;
+			button.addEventListener( 'click', () => this.locate() );
+		} );
 	}
 
 	toggleClear( show ) {
@@ -790,11 +788,17 @@ class LocationMap {
 					return;
 				}
 
-				this.setSearchError(
+				const message =
 					error.code === error.PERMISSION_DENIED
 						? this.strings.locationDenied
-						: this.strings.locationFailed
-				);
+						: this.strings.locationFailed;
+
+				this.setSearchError( message );
+
+				// Without a search form there's no error slot.
+				if ( ! this.searchForm ) {
+					this.announce( message );
+				}
 			},
 			{ maximumAge: 600000, timeout: 10000 }
 		);
@@ -1005,6 +1009,7 @@ class LocationMap {
 			search: this.state.text,
 			page: this.state.page,
 			heading: this.resultsWrapper?.dataset.vgtgmbHeading || 'h3',
+			template: this.resultsWrapper?.dataset.vgtgmbTemplate || '',
 			units: this.config.units,
 			features: Object.entries( this.features )
 				.filter( ( [ , on ] ) => ! on )
@@ -1180,7 +1185,7 @@ class LocationMap {
 			}
 		}
 
-		if ( this.features.info_window ) {
+		if ( this.infoWindowConfig ) {
 			const content = await this.getCardContent( id );
 
 			// A later selection won while the card loaded.
@@ -1190,17 +1195,22 @@ class LocationMap {
 
 			if ( content ) {
 				const heading = content.querySelector( '.vgtgmb-card__title' );
+				const title = heading?.textContent.trim() || '';
 				const header = document.createElement( 'strong' );
 
-				header.className = 'vgtgmb-info__title';
-				header.textContent = heading?.textContent.trim() || '';
-				heading?.remove();
+				// A designed Info Window keeps its title where it was placed.
+				if ( ! this.infoWindowConfig.dataset.vgtgmbInfoWindow ) {
+					header.className = 'vgtgmb-info__title';
+					header.textContent = title;
+					heading?.remove();
+				}
+
 				content.querySelector( '.vgtgmb-card__show' )?.remove();
 				content.classList.add( 'vgtgmb-info' );
 
 				this.infoWindow.setHeaderContent( header );
 				this.infoWindow.setContent( content );
-				this.infoWindow.setOptions( { ariaLabel: header.textContent } );
+				this.infoWindow.setOptions( { ariaLabel: title } );
 				this.infoWindow.open( {
 					anchor: marker,
 					map: this.map,
@@ -1214,12 +1224,23 @@ class LocationMap {
 	}
 
 	async getCardContent( id ) {
-		const card = this.results?.querySelector(
-			`.vgtgmb-card[data-location-id="${ id }"]`
-		);
+		const template = this.infoWindowConfig?.dataset.vgtgmbInfoWindow || '';
 
-		if ( card ) {
-			return card.cloneNode( true );
+		// An empty Info Window block reuses the result card.
+		if ( ! template ) {
+			const card = this.results?.querySelector(
+				`.vgtgmb-card[data-location-id="${ id }"]`
+			);
+
+			if ( card ) {
+				return card.cloneNode( true );
+			}
+		}
+
+		const cacheKey = `${ id }|${ this.state.origin?.join( ',' ) || '' }`;
+
+		if ( this.cardCache.has( cacheKey ) ) {
+			return this.cardCache.get( cacheKey ).cloneNode( true );
 		}
 
 		const url = new URL( this.config.endpoints.results );
@@ -1231,6 +1252,10 @@ class LocationMap {
 		} );
 		url.searchParams.set( 'ids', id );
 		url.searchParams.set( 'units', this.config.units );
+		url.searchParams.set(
+			'template',
+			template || this.resultsWrapper?.dataset.vgtgmbTemplate || ''
+		);
 
 		if ( this.state.origin ) {
 			url.searchParams.set( 'origin', this.state.origin.join( ',' ) );
@@ -1243,7 +1268,13 @@ class LocationMap {
 
 			wrapper.innerHTML = data.html;
 
-			return wrapper.querySelector( '.vgtgmb-card' );
+			const card = wrapper.querySelector( '.vgtgmb-card' );
+
+			if ( card ) {
+				this.cardCache.set( cacheKey, card );
+			}
+
+			return card?.cloneNode( true ) || null;
 		} catch {
 			return null;
 		}
