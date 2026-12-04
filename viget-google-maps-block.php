@@ -3,7 +3,7 @@
  * Plugin Name:       Viget Google Maps Block
  * Plugin URI:        https://github.com/vigetlabs/viget-google-maps-block
  * Description:       Google Maps blocks for any post type: background geocoding, clustering, search, "near me" and an accessible results list. FacetWP optional.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Viget
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VGTGMB_VERSION', '1.0.0' );
+define( 'VGTGMB_VERSION', '1.1.0' );
 define( 'VGTGMB_PLUGIN_FILE', __FILE__ );
 define( 'VGTGMB_PLUGIN_PATH', plugin_dir_path( VGTGMB_PLUGIN_FILE ) );
 define( 'VGTGMB_PLUGIN_URL', plugin_dir_url( VGTGMB_PLUGIN_FILE ) );
