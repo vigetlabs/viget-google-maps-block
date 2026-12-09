@@ -57,6 +57,11 @@ $field_name = $option . '[post_types][]';
 					name="<?php echo esc_attr( $option ); ?>[<?php echo esc_attr( $key ); ?>]"
 					value="<?php echo $locked ? '' : esc_attr( $settings[ $key ] ); ?>"
 					autocomplete="off"
+					spellcheck="false"
+					data-lpignore="true"
+					data-1p-ignore
+					data-bwignore
+					data-form-type="other"
 					aria-describedby="vgtgmb-<?php echo esc_attr( $key ); ?>-description"
 					<?php disabled( $locked ); ?>
 				>
