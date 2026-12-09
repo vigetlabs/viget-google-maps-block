@@ -7,6 +7,8 @@ import { MarkerClusterer } from '@googlemaps/markerclusterer';
 
 const EARTH_RADIUS_KM = 6371.0088;
 const PRECISION = 10000;
+// Map left showing around an open info window, in pixels.
+const INFO_WINDOW_MARGIN = { top: 48, side: 16 };
 
 let googleLoader = null;
 
@@ -309,7 +311,11 @@ class LocationMap {
 			this.infoWindow = new InfoWindow( {
 				ariaLabel: '',
 				headerDisabled: false,
+				disableAutoPan: true,
 			} );
+			this.infoWindow.addListener( 'domready', () =>
+				window.requestAnimationFrame( () => this.fitInfoWindow() )
+			);
 			this.infoWindow.addListener( 'closeclick', () =>
 				this.restoreFocus()
 			);
@@ -1235,10 +1241,6 @@ class LocationMap {
 				this.infoWindow.setHeaderContent( header );
 				this.infoWindow.setContent( content );
 				this.infoWindow.setOptions( { ariaLabel: title } );
-				this.infoPan = {
-					zoom: this.map.getZoom(),
-					until: window.performance.now() + 1000,
-				};
 				this.infoWindow.open( {
 					anchor: marker,
 					map: this.map,
@@ -1249,6 +1251,42 @@ class LocationMap {
 
 		this.scrollToCard( id );
 		this.dispatch( 'select', { id, marker } );
+	}
+
+	// Pans just enough to show the open info window with some map around it.
+	fitInfoWindow() {
+		const box = this.canvas
+			.querySelector( '.gm-style-iw-c' )
+			?.getBoundingClientRect();
+
+		if ( ! box ) {
+			return;
+		}
+
+		const map = this.canvas.getBoundingClientRect();
+		const { top, side } = INFO_WINDOW_MARGIN;
+		const offset = ( start, end, min, max, margin ) => {
+			if ( start < min + margin ) {
+				return start - min - margin;
+			}
+
+			return Math.max(
+				0,
+				Math.min( end - max + side, start - min - margin )
+			);
+		};
+		const x = offset( box.left, box.right, map.left, map.right, side );
+		const y = offset( box.top, box.bottom, map.top, map.bottom, top );
+
+		if ( ! x && ! y ) {
+			return;
+		}
+
+		this.infoPan = {
+			zoom: this.map.getZoom(),
+			until: window.performance.now() + 1000,
+		};
+		this.map.panBy( x, y );
 	}
 
 	async getCardContent( id ) {
