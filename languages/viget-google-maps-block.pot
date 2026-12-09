@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-04T21:23:48+00:00\n"
-"Project-Id-Version: Viget Google Maps Block 1.0.0\n"
+"POT-Creation-Date: 2026-12-09T16:26:08+00:00\n"
+"Project-Id-Version: Viget Google Maps Block 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
 "X-Domain: viget-google-maps-block\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -670,7 +670,7 @@ msgstr ""
 
 #: includes/class-post-type.php:55
 #: includes/class-post-type.php:65
-#: views/admin/settings-general.php:78
+#: views/admin/settings-general.php:83
 #: views/admin/tools.php:21
 #: build/blocks/map/index.js:1
 msgid "Locations"
@@ -942,58 +942,58 @@ msgid "Google Maps Platform"
 msgstr ""
 
 #. translators: %s: constant name.
-#: views/admin/settings-general.php:69
+#: views/admin/settings-general.php:74
 #, php-format
 msgid "Set by %s."
 msgstr ""
 
-#: views/admin/settings-general.php:81
+#: views/admin/settings-general.php:86
 msgid "Location post type"
 msgstr ""
 
-#: views/admin/settings-general.php:85
+#: views/admin/settings-general.php:90
 msgid "Register the built-in Locations post type"
 msgstr ""
 
-#: views/admin/settings-general.php:90
-#: views/admin/settings-general.php:93
+#: views/admin/settings-general.php:95
+#: views/admin/settings-general.php:98
 msgid "Allowed Post Types"
 msgstr ""
 
 #. translators: %d: row number.
-#: views/admin/settings-general.php:97
+#: views/admin/settings-general.php:102
 #, php-format
 msgid "Post type %d"
 msgstr ""
 
 #. translators: %d: row number.
-#: views/admin/settings-general.php:98
+#: views/admin/settings-general.php:103
 msgid "Select a post type"
 msgstr ""
 
-#: views/admin/settings-general.php:103
+#: views/admin/settings-general.php:108
 msgid "Remove post type"
 msgstr ""
 
-#: views/admin/settings-general.php:107
+#: views/admin/settings-general.php:112
 msgid "Add Post Type"
 msgstr ""
 
-#: views/admin/settings-general.php:108
+#: views/admin/settings-general.php:113
 msgid "These post types get address fields and are geocoded in the background."
 msgstr ""
 
-#: views/admin/settings-general.php:150
+#: views/admin/settings-general.php:155
 #: build/blocks/map-results/index.js:1
 msgid "Distance units"
 msgstr ""
 
-#: views/admin/settings-general.php:153
+#: views/admin/settings-general.php:158
 #: build/blocks/map-results/index.js:1
 msgid "Miles"
 msgstr ""
 
-#: views/admin/settings-general.php:154
+#: views/admin/settings-general.php:159
 #: build/blocks/map-results/index.js:1
 msgid "Kilometers"
 msgstr ""
