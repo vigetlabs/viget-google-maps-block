@@ -58,6 +58,12 @@ This plugin connects to:
 
 == Changelog ==
 
+= 1.1.1 =
+* Fix: The map refreshes the results once after it settles, not on every resize or idle.
+* Fix: Opening an info window no longer refreshes the results when the map pans to fit it, and leaves some map above it near the edge.
+* Info windows start loading on marker hover or focus, so they open faster.
+* Password managers no longer fill the API key fields.
+
 = 1.1.0 =
 * Design result cards and the info window with blocks: Location Template, Location Result, Title, Address, Distance, Link and Field, plus core blocks.
 * New Use My Location, Map Info Window and No Results blocks.
