@@ -7,6 +7,8 @@ import { MarkerClusterer } from '@googlemaps/markerclusterer';
 
 const EARTH_RADIUS_KM = 6371.0088;
 const PRECISION = 10000;
+// Wait after the map settles before refreshing, so resizes and drags send one request.
+const IDLE_DELAY = 400;
 // Map left showing around an open info window, in pixels.
 const INFO_WINDOW_MARGIN = { top: 48, side: 16 };
 
@@ -643,10 +645,22 @@ class LocationMap {
 
 		const ne = bounds.getNorthEast();
 		const sw = bounds.getSouthWest();
+		const next = [ sw.lat(), sw.lng(), ne.lat(), ne.lng() ];
 
-		this.state.bounds = [ sw.lat(), sw.lng(), ne.lat(), ne.lng() ];
+		if (
+			this.state.bounds &&
+			next.every(
+				( value, index ) =>
+					round( value ) === round( this.state.bounds[ index ] )
+			)
+		) {
+			return;
+		}
+
+		this.state.bounds = next;
 		this.state.page = 1;
-		this.refresh();
+		window.clearTimeout( this.idleTimer );
+		this.idleTimer = window.setTimeout( () => this.refresh(), IDLE_DELAY );
 	}
 
 	/* ---------------------------------------------------------------- Search */
@@ -997,6 +1011,7 @@ class LocationMap {
 	}
 
 	async refresh( { focusList = false, fitResults = false } = {} ) {
+		window.clearTimeout( this.idleTimer );
 		this.writeUrlState();
 
 		if ( this.config.facetwp ) {
