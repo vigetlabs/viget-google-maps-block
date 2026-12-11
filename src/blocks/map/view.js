@@ -9,6 +9,8 @@ const EARTH_RADIUS_KM = 6371.0088;
 const PRECISION = 10000;
 // Wait after the map settles before refreshing, so resizes and drags send one request.
 const IDLE_DELAY = 400;
+// Map left showing around an open info window, in pixels.
+const INFO_WINDOW_MARGIN = { top: 48, side: 16 };
 
 let googleLoader = null;
 
@@ -311,7 +313,11 @@ class LocationMap {
 			this.infoWindow = new InfoWindow( {
 				ariaLabel: '',
 				headerDisabled: false,
+				disableAutoPan: true,
 			} );
+			this.infoWindow.addListener( 'domready', () =>
+				window.requestAnimationFrame( () => this.fitInfoWindow() )
+			);
 			this.infoWindow.addListener( 'closeclick', () =>
 				this.restoreFocus()
 			);
@@ -319,6 +325,9 @@ class LocationMap {
 			await this.loadMarkers();
 
 			this.map.addListener( 'idle', () => this.onIdle() );
+			this.map.addListener( 'dragstart', () => {
+				this.infoPan = null;
+			} );
 
 			this.fitInitial();
 
@@ -376,6 +385,15 @@ class LocationMap {
 			marker.addListener( 'click', () =>
 				this.select( item.id, { fromMarker: true } )
 			);
+
+			// Start loading the info window before the click.
+			if ( this.infoWindowConfig ) {
+				[ 'pointerenter', 'focusin' ].forEach( ( type ) =>
+					marker.addEventListener( type, () =>
+						this.getCardContent( item.id )
+					)
+				);
+			}
 
 			this.markers.set( item.id, marker );
 		} );
@@ -600,6 +618,18 @@ class LocationMap {
 	onIdle() {
 		if ( this.ignoreNextIdle ) {
 			this.ignoreNextIdle = false;
+			return;
+		}
+
+		const infoPan = this.infoPan;
+		this.infoPan = null;
+
+		// The map only moved to fit an info window.
+		if (
+			infoPan &&
+			infoPan.zoom === this.map.getZoom() &&
+			window.performance.now() < infoPan.until
+		) {
 			return;
 		}
 
@@ -1238,6 +1268,42 @@ class LocationMap {
 		this.dispatch( 'select', { id, marker } );
 	}
 
+	// Pans just enough to show the open info window with some map around it.
+	fitInfoWindow() {
+		const box = this.canvas
+			.querySelector( '.gm-style-iw-c' )
+			?.getBoundingClientRect();
+
+		if ( ! box ) {
+			return;
+		}
+
+		const map = this.canvas.getBoundingClientRect();
+		const { top, side } = INFO_WINDOW_MARGIN;
+		const offset = ( start, end, min, max, margin ) => {
+			if ( start < min + margin ) {
+				return start - min - margin;
+			}
+
+			return Math.max(
+				0,
+				Math.min( end - max + side, start - min - margin )
+			);
+		};
+		const x = offset( box.left, box.right, map.left, map.right, side );
+		const y = offset( box.top, box.bottom, map.top, map.bottom, top );
+
+		if ( ! x && ! y ) {
+			return;
+		}
+
+		this.infoPan = {
+			zoom: this.map.getZoom(),
+			until: window.performance.now() + 1000,
+		};
+		this.map.panBy( x, y );
+	}
+
 	async getCardContent( id ) {
 		const template = this.infoWindowConfig?.dataset.vgtgmbInfoWindow || '';
 
@@ -1254,10 +1320,21 @@ class LocationMap {
 
 		const cacheKey = `${ id }|${ this.state.origin?.join( ',' ) || '' }`;
 
-		if ( this.cardCache.has( cacheKey ) ) {
-			return this.cardCache.get( cacheKey ).cloneNode( true );
+		// The cache holds the request, so a hover and a click share it.
+		if ( ! this.cardCache.has( cacheKey ) ) {
+			this.cardCache.set( cacheKey, this.fetchCard( id, template ) );
 		}
 
+		const card = await this.cardCache.get( cacheKey );
+
+		if ( ! card ) {
+			this.cardCache.delete( cacheKey );
+		}
+
+		return card?.cloneNode( true ) || null;
+	}
+
+	async fetchCard( id, template ) {
 		const url = new URL( this.config.endpoints.results );
 
 		[ 'source', 'post_types', 'lang' ].forEach( ( key ) => {
@@ -1283,13 +1360,7 @@ class LocationMap {
 
 			wrapper.innerHTML = data.html;
 
-			const card = wrapper.querySelector( '.vgtgmb-card' );
-
-			if ( card ) {
-				this.cardCache.set( cacheKey, card );
-			}
-
-			return card?.cloneNode( true ) || null;
+			return wrapper.querySelector( '.vgtgmb-card' );
 		} catch {
 			return null;
 		}
