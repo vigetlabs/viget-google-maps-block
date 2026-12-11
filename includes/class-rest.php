@@ -224,7 +224,7 @@ class REST {
 		$version = Index::cache_version();
 
 		// One transient per query, overwritten when the index changes.
-		$key    = 'vgtgmb_markers_' . md5( (string) wp_json_encode( [ $args, Map::locale() ] ) );
+		$key    = 'vgtgmb_markers_' . md5( (string) wp_json_encode( [ $args, Map::locale(), Map::features()['city_pins'] ?? false ] ) );
 		$cached = get_transient( $key );
 
 		if ( \is_array( $cached ) && ( $cached['v'] ?? '' ) === $version ) {

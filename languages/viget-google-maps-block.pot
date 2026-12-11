@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T18:30:33+00:00\n"
-"Project-Id-Version: Viget Google Maps Block 1.1.0\n"
+"POT-Creation-Date: 2026-12-11T23:09:21+00:00\n"
+"Project-Id-Version: Viget Google Maps Block 1.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
 "X-Domain: viget-google-maps-block\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -581,73 +581,93 @@ msgstr ""
 msgid "%s, show details"
 msgstr ""
 
-#: includes/class-map.php:214
-msgid "Search location"
-msgstr ""
-
+#. translators: %s: number of locations sharing the marker.
 #: includes/class-map.php:215
-msgid "Finding your location…"
+#, php-format
+msgid "%s locations here, show details"
 msgstr ""
 
-#: includes/class-map.php:216
-msgid "Location access was denied. Search by city, address or postal code instead."
-msgstr ""
-
+#. translators: 1: position, 2: number of locations sharing the marker.
 #: includes/class-map.php:217
-msgid "Your location couldn’t be found. Search by city, address or postal code instead."
+#, php-format
+msgid "%1$s of %2$s"
 msgstr ""
 
 #: includes/class-map.php:218
+msgid "Previous location"
+msgstr ""
+
+#: includes/class-map.php:219
+msgid "Next location"
+msgstr ""
+
+#: includes/class-map.php:220
+msgid "Search location"
+msgstr ""
+
+#: includes/class-map.php:221
+msgid "Finding your location…"
+msgstr ""
+
+#: includes/class-map.php:222
+msgid "Location access was denied. Search by city, address or postal code instead."
+msgstr ""
+
+#: includes/class-map.php:223
+msgid "Your location couldn’t be found. Search by city, address or postal code instead."
+msgstr ""
+
+#: includes/class-map.php:224
 #: includes/class-rest.php:311
 msgid "Enter a city, address or postal code."
 msgstr ""
 
-#: includes/class-map.php:219
+#: includes/class-map.php:225
 msgid "Loading locations…"
 msgstr ""
 
-#: includes/class-map.php:220
+#: includes/class-map.php:226
 msgid "Locations couldn’t be loaded. Please refresh the page."
 msgstr ""
 
-#: includes/class-map.php:221
+#: includes/class-map.php:227
 msgid "The map couldn’t be loaded. All locations are listed below."
 msgstr ""
 
-#: includes/class-map.php:222
+#: includes/class-map.php:228
 msgid "Close"
 msgstr ""
 
-#: includes/class-map.php:223
+#: includes/class-map.php:229
 msgid "Your location"
 msgstr ""
 
-#: includes/class-map.php:431
+#: includes/class-map.php:469
 #: build/blocks/map-results-count/index.js:1
 msgid "No locations found"
 msgstr ""
 
-#: includes/class-map.php:432
+#: includes/class-map.php:470
 #: build/blocks/map-results-count/index.js:1
 msgid "Showing 1 location"
 msgstr ""
 
-#: includes/class-map.php:433
+#: includes/class-map.php:471
 #: build/blocks/map-results-count/index.js:1
 msgid "Showing {start}–{end} of {total} locations"
 msgstr ""
 
-#: includes/class-map.php:485
+#: includes/class-map.php:523
 #: build/blocks/map-no-results/index.js:1
 msgid "No locations match. Try zooming out or clearing filters."
 msgstr ""
 
-#: includes/class-map.php:485
+#: includes/class-map.php:523
 msgid "No locations yet."
 msgstr ""
 
 #. translators: %s: number of locations.
-#: includes/class-map.php:489
+#: includes/class-map.php:527
 #, php-format
 msgid "%s location"
 msgid_plural "%s locations"
@@ -655,14 +675,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: distance in miles.
-#: includes/class-map.php:506
+#: includes/class-map.php:544
 #: build/blocks/location-distance/index.js:2
 #, js-format,php-format
 msgid "%s mi away"
 msgstr ""
 
 #. translators: %s: distance in kilometers.
-#: includes/class-map.php:510
+#: includes/class-map.php:548
 #: build/blocks/location-distance/index.js:3
 #, js-format,php-format
 msgid "%s km away"
@@ -758,41 +778,45 @@ msgid "Cluster nearby markers"
 msgstr ""
 
 #: includes/class-settings.php:87
-msgid "Results follow the map"
+msgid "Pin locations with only a city at the city’s center, one pin per city"
 msgstr ""
 
 #: includes/class-settings.php:88
-msgid "Keep search and map position in the URL"
+msgid "Results follow the map"
 msgstr ""
 
 #: includes/class-settings.php:89
-msgid "Address autocomplete in the editor (needs the Places API on the browser key)"
+msgid "Keep search and map position in the URL"
 msgstr ""
 
 #: includes/class-settings.php:90
+msgid "Address autocomplete in the editor (needs the Places API on the browser key)"
+msgstr ""
+
+#: includes/class-settings.php:91
 msgid "Detailed log (errors are always logged)"
 msgstr ""
 
-#: includes/class-settings.php:213
+#: includes/class-settings.php:214
 msgid "General"
 msgstr ""
 
-#: includes/class-settings.php:214
+#: includes/class-settings.php:215
 #: build/blocks/map-canvas/index.js:1
 msgid "Features"
 msgstr ""
 
-#: includes/class-settings.php:215
+#: includes/class-settings.php:216
 msgid "Geocoding"
 msgstr ""
 
-#: includes/class-settings.php:252
 #: includes/class-settings.php:253
+#: includes/class-settings.php:254
 #: includes/class-templates.php:177
 msgid "Google Maps"
 msgstr ""
 
-#: includes/class-settings.php:273
+#: includes/class-settings.php:274
 #: build/blocks/location-field/index.js:1
 #: build/blocks/location-link/index.js:1
 #: build/blocks/location-title/index.js:1
@@ -853,7 +877,7 @@ msgstr ""
 msgid "HTTP %d"
 msgstr ""
 
-#: includes/sources/class-post-type-source.php:35
+#: includes/sources/class-post-type-source.php:36
 msgid "Post types"
 msgstr ""
 

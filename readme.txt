@@ -33,7 +33,7 @@ The browser key needs the Maps JavaScript API, plus Places API (New) for address
 
 = What happens to locations without a street address? =
 
-PO boxes and locations with only a city get that city's boundary. Locations with only a state or province get the state's boundary. They don't get a pin, but they're listed after pinned results whenever the map overlaps their boundary. Locations without a state or province aren't shown.
+PO boxes and locations with only a city get that city's boundary. Locations with only a state or province get the state's boundary. City-only locations share one pin at the city's center, and its info window pages through them. State-only locations don't get a pin. Both are listed after pinned results whenever the map overlaps their boundary. Locations without a state or province aren't shown.
 
 = What do visitors see when geocoding fails? =
 
