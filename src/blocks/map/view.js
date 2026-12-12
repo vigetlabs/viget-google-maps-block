@@ -401,7 +401,7 @@ class LocationMap {
 
 			marker.vgtgmbId = item.id;
 			marker.vgtgmbItem = item;
-			marker.addListener( 'click', () =>
+			marker.addEventListener( 'gmp-click', () =>
 				this.select( firstId(), { fromMarker: true } )
 			);
 
@@ -423,6 +423,8 @@ class LocationMap {
 			this.clusterer = new MarkerClusterer( {
 				map: this.map,
 				markers: [],
+				// The clusterer binds clicks with addListener, which Google warns about.
+				onClusterClick: null,
 				renderer: {
 					render: ( cluster ) => this.renderCluster( cluster ),
 				},
@@ -477,7 +479,7 @@ class LocationMap {
 			: element;
 	}
 
-	renderCluster( { markers, position } ) {
+	renderCluster( { markers, position, bounds } ) {
 		// A city marker counts each location it holds.
 		const count = markers.reduce(
 			( sum, marker ) =>
@@ -503,7 +505,7 @@ class LocationMap {
 				? this.hooks.cluster( count, element ) || element
 				: element;
 
-		return new this.lib.AdvancedMarkerElement( {
+		const marker = new this.lib.AdvancedMarkerElement( {
 			position,
 			content,
 			title: format(
@@ -513,6 +515,12 @@ class LocationMap {
 			zIndex: 1000 + count,
 			gmpClickable: true,
 		} );
+
+		marker.addEventListener( 'gmp-click', () =>
+			this.map.fitBounds( bounds )
+		);
+
+		return marker;
 	}
 
 	/**
