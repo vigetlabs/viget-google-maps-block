@@ -101,13 +101,24 @@ class ResultsTest extends VGTGMB_TestCase {
 	}
 
 	/**
-	 * Pins get markers, and a city-only location gets one at its city's center.
+	 * Markers only include pins by default.
 	 */
 	public function test_markers(): void {
 		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
 
-		$this->assertCount( 3, $markers['markers'] );
+		$this->assertCount( 2, $markers['markers'] );
 		$this->assertSame( -1, $markers['markers'][0][4] );
+	}
+
+	/**
+	 * With city pins on, a city-only location gets a marker at its city's center.
+	 */
+	public function test_city_pins(): void {
+		$this->set_settings( [ 'features' => [ 'city_pins' => true ] ] );
+
+		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
+
+		$this->assertCount( 3, $markers['markers'] );
 
 		$city = array_values( array_filter( $markers['markers'], fn( $row ) => $this->ids['area'] === $row[0] ) )[0];
 		$this->assertEqualsWithDelta( 41.1, $city[1], 0.0001 );
@@ -118,7 +129,8 @@ class ResultsTest extends VGTGMB_TestCase {
 	/**
 	 * Locations in the same city share one marker, with members sorted by title.
 	 */
-	public function test_city_markers_share_a_marker(): void {
+	public function test_city_pins_share_a_marker(): void {
+		$this->set_settings( [ 'features' => [ 'city_pins' => true ] ] );
 		$this->nominatim_area( 41.0, -81.6, 41.2, -81.4 );
 		$second = $this->create_location(
 			[
@@ -137,17 +149,6 @@ class ResultsTest extends VGTGMB_TestCase {
 		$city = array_values( array_filter( $markers['markers'], static fn( $row ) => isset( $row[6] ) ) )[0];
 		$this->assertSame( [ $second, $this->ids['area'] ], array_column( $city[6], 0 ), 'Akron Two sorts before Area.' );
 		$this->assertSame( $second, $city[0] );
-	}
-
-	/**
-	 * With city pins off, only pins get markers.
-	 */
-	public function test_city_pins_off(): void {
-		$this->set_settings( [ 'features' => [ 'city_pins' => false ] ] );
-
-		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
-
-		$this->assertCount( 2, $markers['markers'] );
 	}
 
 	/**
@@ -298,7 +299,7 @@ class ResultsTest extends VGTGMB_TestCase {
 		$response = rest_do_request( new WP_REST_Request( 'GET', '/vgtgmb/v1/markers' ) );
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertCount( 3, $response->get_data()['markers'], 'Two pins and one city.' );
+		$this->assertCount( 2, $response->get_data()['markers'] );
 		$this->assertStringContainsString( 'public', $response->get_headers()['Cache-Control'] );
 	}
 

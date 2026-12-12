@@ -41,7 +41,7 @@ Add locations under **Locations**, or add your own post types under **Settings â
 
 ## Features
 
-- Pins for street addresses. PO boxes and city-only locations share one pin per city. State-only locations show in results when the map covers their boundary.
+- Pins for street addresses. PO boxes and city-only locations can share one pin per city (a setting). State-only locations show in results when the map covers their boundary.
 - Geocoding runs in the background. Manual coordinates override it.
 - Search, "use my location", filters, results and an info window as blocks. Design result cards and the info window with blocks.
 - Clustering, results that follow the map and URL state. Turn any off site-wide or per map.

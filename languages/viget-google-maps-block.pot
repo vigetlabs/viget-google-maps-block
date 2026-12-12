@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T23:09:21+00:00\n"
+"POT-Creation-Date: 2026-12-12T03:41:06+00:00\n"
 "Project-Id-Version: Viget Google Maps Block 1.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-google-maps-block\n"
 "X-Domain: viget-google-maps-block\n"
@@ -773,50 +773,50 @@ msgstr ""
 msgid "Visitor search rate limit reached."
 msgstr ""
 
-#: includes/class-settings.php:86
+#: includes/class-settings.php:87
 msgid "Cluster nearby markers"
 msgstr ""
 
-#: includes/class-settings.php:87
-msgid "Pin locations with only a city at the city’s center, one pin per city"
-msgstr ""
-
 #: includes/class-settings.php:88
-msgid "Results follow the map"
+msgid "Pin locations with only a city (one shared pin at the city’s center)"
 msgstr ""
 
 #: includes/class-settings.php:89
-msgid "Keep search and map position in the URL"
+msgid "Results follow the map"
 msgstr ""
 
 #: includes/class-settings.php:90
-msgid "Address autocomplete in the editor (needs the Places API on the browser key)"
+msgid "Keep search and map position in the URL"
 msgstr ""
 
 #: includes/class-settings.php:91
+msgid "Address autocomplete in the editor (needs the Places API on the browser key)"
+msgstr ""
+
+#: includes/class-settings.php:92
 msgid "Detailed log (errors are always logged)"
 msgstr ""
 
-#: includes/class-settings.php:214
+#: includes/class-settings.php:215
 msgid "General"
 msgstr ""
 
-#: includes/class-settings.php:215
+#: includes/class-settings.php:216
 #: build/blocks/map-canvas/index.js:1
 msgid "Features"
 msgstr ""
 
-#: includes/class-settings.php:216
+#: includes/class-settings.php:217
 msgid "Geocoding"
 msgstr ""
 
-#: includes/class-settings.php:253
 #: includes/class-settings.php:254
+#: includes/class-settings.php:255
 #: includes/class-templates.php:177
 msgid "Google Maps"
 msgstr ""
 
-#: includes/class-settings.php:274
+#: includes/class-settings.php:275
 #: build/blocks/location-field/index.js:1
 #: build/blocks/location-link/index.js:1
 #: build/blocks/location-title/index.js:1

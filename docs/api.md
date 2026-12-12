@@ -28,7 +28,7 @@ Precision decides how a location shows:
 | Precision | When | Shows |
 | --- | --- | --- |
 | `point` | Manual coordinates, or a street address that isn't a PO box | Pin on the map, in results when the pin is in view |
-| `city` | PO box or no street, with a city | One pin at the city's center, shared by every city-only location there, with previous/next in the info window. In results, after pins, when the city's boundary overlaps the map. Turn off **Pin locations with only a city** in settings for no pin |
+| `city` | PO box or no street, with a city | With **Pin locations with only a city** on, one pin at the city's center, shared by every city-only location there, with previous/next in the info window. In results, after pins, when the city's boundary overlaps the map. With **Pin locations with only a city** off (the default), no pin |
 | `region` | State/province only | Same as city, using the state's boundary |
 | `none` | No state/province | Not indexed |
 
