@@ -316,7 +316,11 @@ class LocationMap {
 				disableAutoPan: true,
 			} );
 			this.infoWindow.addListener( 'domready', () =>
-				window.requestAnimationFrame( () => this.fitInfoWindow() )
+				window.requestAnimationFrame( () => {
+					this.fitInfoWindow();
+					this.pagerFocus?.focus();
+					this.pagerFocus = null;
+				} )
 			);
 			this.infoWindow.addListener( 'closeclick', () =>
 				this.restoreFocus()
@@ -363,45 +367,64 @@ class LocationMap {
 
 		this.pins = data.pins || [];
 		this.markerData = ( data.markers || [] ).map(
-			( [ id, lat, lng, title, pin, terms ] ) => ( {
+			( [ id, lat, lng, title, pin, terms, members ] ) => ( {
 				id,
 				lat,
 				lng,
 				title,
 				pin,
-				terms: terms || [],
+				// Locations placed by city share a marker, listed as its members.
+				members: members
+					? members.map(
+							( [ memberId, memberTitle, memberTerms ] ) => ( {
+								id: memberId,
+								title: memberTitle,
+								terms: memberTerms || [],
+							} )
+						)
+					: [ { id, title, terms: terms || [] } ],
+				visibleMembers: [],
 			} )
 		);
 
 		this.markerData.forEach( ( item ) => {
 			const marker = new this.lib.AdvancedMarkerElement( {
 				position: { lat: item.lat, lng: item.lng },
-				title: format( this.strings.marker, item.title ),
+				title:
+					item.members.length > 1
+						? format( this.strings.cityMarker, item.members.length )
+						: format( this.strings.marker, item.title ),
 				content: this.createPin( item ),
 				gmpClickable: true,
 			} );
+			const firstId = () => ( item.visibleMembers[ 0 ] || item ).id;
 
 			marker.vgtgmbId = item.id;
-			marker.addListener( 'click', () =>
-				this.select( item.id, { fromMarker: true } )
+			marker.vgtgmbItem = item;
+			marker.addEventListener( 'gmp-click', () =>
+				this.select( firstId(), { fromMarker: true } )
 			);
 
 			// Start loading the info window before the click.
 			if ( this.infoWindowConfig ) {
 				[ 'pointerenter', 'focusin' ].forEach( ( type ) =>
 					marker.addEventListener( type, () =>
-						this.getCardContent( item.id )
+						this.getCardContent( firstId() )
 					)
 				);
 			}
 
-			this.markers.set( item.id, marker );
+			item.members.forEach( ( member ) =>
+				this.markers.set( member.id, marker )
+			);
 		} );
 
 		if ( this.features.clustering ) {
 			this.clusterer = new MarkerClusterer( {
 				map: this.map,
 				markers: [],
+				// The clusterer binds clicks with addListener, which Google warns about.
+				onClusterClick: null,
 				renderer: {
 					render: ( cluster ) => this.renderCluster( cluster ),
 				},
@@ -456,7 +479,13 @@ class LocationMap {
 			: element;
 	}
 
-	renderCluster( { count, position } ) {
+	renderCluster( { markers, position, bounds } ) {
+		// A city marker counts each location it holds.
+		const count = markers.reduce(
+			( sum, marker ) =>
+				sum + ( marker.vgtgmbItem?.visibleMembers.length || 1 ),
+			0
+		);
 		const element = document.createElement( 'div' );
 		let size = 'large';
 
@@ -476,7 +505,7 @@ class LocationMap {
 				? this.hooks.cluster( count, element ) || element
 				: element;
 
-		return new this.lib.AdvancedMarkerElement( {
+		const marker = new this.lib.AdvancedMarkerElement( {
 			position,
 			content,
 			title: format(
@@ -486,6 +515,12 @@ class LocationMap {
 			zIndex: 1000 + count,
 			gmpClickable: true,
 		} );
+
+		marker.addEventListener( 'gmp-click', () =>
+			this.map.fitBounds( bounds )
+		);
+
+		return marker;
 	}
 
 	/**
@@ -495,30 +530,36 @@ class LocationMap {
 		const filters = Object.entries( this.state.filters ).filter(
 			( [ , value ] ) => value
 		);
+		const matches = ( member ) =>
+			filters.every( ( [ , termId ] ) =>
+				member.terms.includes( Number( termId ) )
+			) &&
+			( ! this.facetIds || this.facetIds.has( member.id ) );
 		const visible = [];
 
-		this.markerData.forEach( ( item ) => {
-			const matchesFilters = filters.every( ( [ , termId ] ) =>
-				item.terms.includes( Number( termId ) )
-			);
-			const matchesFacets =
-				! this.facetIds || this.facetIds.has( item.id );
+		this.visibleIds = new Set();
 
-			if ( matchesFilters && matchesFacets ) {
+		this.markerData.forEach( ( item ) => {
+			item.visibleMembers = item.members.filter( matches );
+
+			if ( item.visibleMembers.length ) {
 				visible.push( item );
+				item.visibleMembers.forEach( ( member ) =>
+					this.visibleIds.add( member.id )
+				);
 			}
 		} );
 
-		this.visibleIds = new Set( visible.map( ( item ) => item.id ) );
-
-		const markers = visible.map( ( item ) => this.markers.get( item.id ) );
-
 		if ( this.clusterer ) {
 			this.clusterer.clearMarkers( true );
-			this.clusterer.addMarkers( markers );
+			this.clusterer.addMarkers(
+				visible.map( ( item ) => this.markers.get( item.id ) )
+			);
 		} else {
-			this.markers.forEach( ( marker, id ) => {
-				marker.map = this.visibleIds.has( id ) ? this.map : null;
+			this.markerData.forEach( ( item ) => {
+				this.markers.get( item.id ).map = item.visibleMembers.length
+					? this.map
+					: null;
 			} );
 		}
 	}
@@ -541,8 +582,8 @@ class LocationMap {
 	}
 
 	fitAll() {
-		const items = this.markerData.filter( ( item ) =>
-			this.visibleIds?.has( item.id )
+		const items = this.markerData.filter(
+			( item ) => item.visibleMembers.length
 		);
 
 		if ( ! items.length ) {
@@ -586,7 +627,7 @@ class LocationMap {
 
 		const wanted = new Set( ids );
 		const items = this.markerData.filter( ( item ) =>
-			wanted.has( item.id )
+			item.members.some( ( member ) => wanted.has( member.id ) )
 		);
 
 		if ( items.length ) {
@@ -598,7 +639,7 @@ class LocationMap {
 	fitNearest() {
 		const origin = this.state.origin;
 		const items = this.markerData
-			.filter( ( item ) => this.visibleIds?.has( item.id ) )
+			.filter( ( item ) => item.visibleMembers.length )
 			.map( ( item ) => ( {
 				...item,
 				distance: distanceKm( origin, [ item.lat, item.lng ] ),
@@ -1210,7 +1251,12 @@ class LocationMap {
 
 	async select(
 		id,
-		{ pan = false, fromMarker = false, returnFocus = null } = {}
+		{
+			pan = false,
+			fromMarker = false,
+			returnFocus = null,
+			pagerButton = null,
+		} = {}
 	) {
 		const marker = this.markers.get( id );
 
@@ -1252,6 +1298,7 @@ class LocationMap {
 
 				content.querySelector( '.vgtgmb-card__show' )?.remove();
 				content.classList.add( 'vgtgmb-info' );
+				this.addPager( content, marker, id, pagerButton );
 
 				this.infoWindow.setHeaderContent( header );
 				this.infoWindow.setContent( content );
@@ -1266,6 +1313,64 @@ class LocationMap {
 
 		this.scrollToCard( id );
 		this.dispatch( 'select', { id, marker } );
+	}
+
+	/**
+	 * Previous/next buttons for a marker shared by several locations.
+	 *
+	 * @param {HTMLElement} content     Info window content.
+	 * @param {Object}      marker      Marker.
+	 * @param {number}      id          Selected location ID.
+	 * @param {string|null} pagerButton Button to focus once shown: previous or next.
+	 */
+	addPager( content, marker, id, pagerButton ) {
+		const members = marker.vgtgmbItem?.visibleMembers || [];
+		const index = members.findIndex( ( member ) => member.id === id );
+
+		if ( members.length < 2 || index < 0 ) {
+			return;
+		}
+
+		const nav = document.createElement( 'div' );
+		const count = document.createElement( 'span' );
+		const button = ( direction, label, offset ) => {
+			const element = document.createElement( 'button' );
+			const target =
+				members[ ( index + offset + members.length ) % members.length ];
+
+			element.type = 'button';
+			element.className = `vgtgmb-info__${ direction }`;
+			element.textContent = offset < 0 ? '‹' : '›';
+			element.setAttribute( 'aria-label', label );
+			element.addEventListener( 'click', () =>
+				this.select( target.id, {
+					returnFocus: this.returnFocus,
+					pagerButton: direction,
+				} )
+			);
+
+			if ( direction === pagerButton ) {
+				this.pagerFocus = element;
+			}
+
+			return element;
+		};
+
+		nav.className = 'vgtgmb-info__pager';
+		count.className = 'vgtgmb-info__count';
+		count.setAttribute( 'aria-live', 'polite' );
+		count.textContent = format(
+			this.strings.memberCount,
+			index + 1,
+			members.length
+		);
+
+		nav.append(
+			button( 'previous', this.strings.previousMember, -1 ),
+			count,
+			button( 'next', this.strings.nextMember, 1 )
+		);
+		content.append( nav );
 	}
 
 	// Pans just enough to show the open info window with some map around it.

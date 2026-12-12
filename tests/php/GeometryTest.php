@@ -70,4 +70,13 @@ class GeometryTest extends VGTGMB_TestCase {
 
 		$this->assertSame( [ 40.0, -80.0 ], $rings[0][0] );
 	}
+
+	/**
+	 * bounds_center() handles bounds across the antimeridian.
+	 */
+	public function test_bounds_center(): void {
+		$this->assertEqualsWithDelta( [ 41.1, -81.5 ], Geometry::bounds_center( [ 41.0, -81.6, 41.2, -81.4 ] ), 0.0001 );
+		$this->assertEqualsWithDelta( [ 0.0, 180.0 ], Geometry::bounds_center( [ -1.0, 170.0, 1.0, -170.0 ] ), 0.0001 );
+		$this->assertEqualsWithDelta( [ 0.0, -175.0 ], Geometry::bounds_center( [ -1.0, 175.0, 1.0, -165.0 ] ), 0.0001 );
+	}
 }
