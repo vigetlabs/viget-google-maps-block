@@ -240,6 +240,22 @@ class Geometry {
 	}
 
 	/**
+	 * Center of bounds, across the antimeridian when west > east.
+	 *
+	 * @param float[] $bounds Bounds (s,w,n,e).
+	 *
+	 * @return float[] [lat, lng].
+	 */
+	public static function bounds_center( array $bounds ): array {
+		[ $south, $west, $north, $east ] = $bounds;
+
+		$span = $east >= $west ? $east - $west : $east + 360 - $west;
+		$lng  = $west + $span / 2;
+
+		return [ ( $south + $north ) / 2, $lng > 180 ? $lng - 360 : $lng ];
+	}
+
+	/**
 	 * Great-circle distance in kilometers.
 	 *
 	 * @param float[] $a Point.

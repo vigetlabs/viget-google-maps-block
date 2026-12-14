@@ -227,7 +227,7 @@ class Card_Template {
 		$classes   = trim( 'vgtgmb-card vgtgmb-card--' . ( self::INFO_WINDOW === ( $card['attrs']['context'] ?? '' ) ? self::INFO_WINDOW : 'results' ) . ' ' . ( $is_point ? '' : 'is-area ' ) . ( $card['attrs']['className'] ?? '' ) );
 		$show      = '';
 
-		if ( $is_point ) {
+		if ( $is_point || ( Location::PRECISION_CITY === $location['precision'] && ( Map::features()['city_pins'] ?? false ) ) ) {
 			$show = sprintf(
 				'<button type="button" class="vgtgmb-card__show screen-reader-text" data-vgtgmb-show="%1$s">%2$s</button>',
 				esc_attr( $location['id'] ),

@@ -28,7 +28,7 @@ Precision decides how a location shows:
 | Precision | When | Shows |
 | --- | --- | --- |
 | `point` | Manual coordinates, or a street address that isn't a PO box | Pin on the map, in results when the pin is in view |
-| `city` | PO box or no street, with a city | No pin. In results, after pins, when the city's boundary overlaps the map |
+| `city` | PO box or no street, with a city | With **Pin locations with only a city** on, one pin at the city's center, shared by every city-only location there, with previous/next in the info window. In results, after pins, when the city's boundary overlaps the map. With **Pin locations with only a city** off (the default), no pin |
 | `region` | State/province only | Same as city, using the state's boundary |
 | `none` | No state/province | Not indexed |
 
@@ -123,7 +123,7 @@ add_filter( 'vgtgmb_location_fields', function ( $fields, $post_type ) {
 - Image pin: `url`, `width`, `height`
 - Either: `className`
 
-`$marker` has `id`, `title`, `lat`, `lng` and `terms` (taxonomy => term IDs). Pins are de-duplicated, so return the same array for markers that share a style.
+`$marker` has `id`, `title`, `lat`, `lng` and `terms` (taxonomy => term IDs). A city pin also has `area`, plus `members` (the same keys per location) when more than one location shares it. Pins are de-duplicated, so return the same array for markers that share a style.
 
 ```php
 add_filter( 'vgtgmb_marker', function ( $pin, $marker ) {

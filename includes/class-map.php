@@ -211,6 +211,12 @@ class Map {
 			'cluster'        => __( '%s locations. Zoom in.', 'viget-google-maps-block' ),
 			/* translators: %s: location name. */
 			'marker'         => __( '%s, show details', 'viget-google-maps-block' ),
+			/* translators: %s: number of locations sharing the marker. */
+			'cityMarker'     => __( '%s locations here, show details', 'viget-google-maps-block' ),
+			/* translators: 1: position, 2: number of locations sharing the marker. */
+			'memberCount'    => __( '%1$s of %2$s', 'viget-google-maps-block' ),
+			'previousMember' => __( 'Previous location', 'viget-google-maps-block' ),
+			'nextMember'     => __( 'Next location', 'viget-google-maps-block' ),
 			'searchOrigin'   => __( 'Search location', 'viget-google-maps-block' ),
 			'locating'       => __( 'Finding your location…', 'viget-google-maps-block' ),
 			'locationDenied' => __( 'Location access was denied. Search by city, address or postal code instead.', 'viget-google-maps-block' ),
@@ -291,7 +297,8 @@ class Map {
 	}
 
 	/**
-	 * Marker payload: pins plus markers referencing them by index.
+	 * Marker payload: pins plus markers referencing them by index. Locations placed by city
+	 * share one marker per city, which lists them as members.
 	 *
 	 * @param array $args Source query args.
 	 *
@@ -299,16 +306,42 @@ class Map {
 	 */
 	public static function get_markers( array $args ): array {
 		$source  = vgtgmb()->sources->get( $args['source'] ?? '' );
-		$markers = $source->get_markers( $args );
-		$pins    = [];
-		$keys    = [];
-		$output  = [];
+		$markers = [];
+		$cities  = [];
+
+		foreach ( $source->get_markers( $args ) as $marker ) {
+			if ( empty( $marker['area'] ) ) {
+				$markers[] = $marker;
+				continue;
+			}
+
+			$key = $marker['lat'] . ',' . $marker['lng'];
+
+			if ( ! isset( $cities[ $key ] ) ) {
+				$cities[ $key ] = \count( $markers );
+				$markers[]      = $marker + [ 'members' => [] ];
+			}
+
+			$markers[ $cities[ $key ] ]['members'][] = $marker;
+		}
+
+		$pins   = [];
+		$keys   = [];
+		$output = [];
 
 		foreach ( $markers as $marker ) {
+			$members = $marker['members'] ?? [];
+
+			if ( \count( $members ) > 1 ) {
+				usort( $members, static fn( $a, $b ) => strnatcasecmp( $a['title'], $b['title'] ) );
+				$marker = array_merge( $members[0], [ 'members' => $members ] );
+			}
+
 			/**
 			 * Filters a marker's pin. Return null for the default pin, or an array with any of:
 			 * url, width, height (image pin), or background, borderColor, glyphColor, scale (styled pin),
-			 * plus className. The marker includes id, title, lat, lng and terms.
+			 * plus className. The marker includes id, title, lat, lng and terms, plus area for a city
+			 * marker and members when more than one location shares it.
 			 *
 			 * @param array|null $pin    Pin.
 			 * @param array      $marker Marker data.
@@ -330,7 +363,12 @@ class Map {
 				$row[] = -1;
 			}
 
-			$row[]    = $marker['terms'];
+			$row[] = $marker['terms'];
+
+			if ( \count( $members ) > 1 ) {
+				$row[] = array_map( static fn( $member ) => [ $member['id'], $member['title'], $member['terms'] ], $members );
+			}
+
 			$output[] = $row;
 		}
 

@@ -294,6 +294,32 @@
 	font-size: 1rem;
 }
 
+.vgtgmb-info__pager {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+:where(.vgtgmb-info__previous, .vgtgmb-info__next) {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 1px solid currentcolor;
+	border-radius: 50%;
+	background: none;
+	color: var(--vgtgmb-accent);
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.vgtgmb-info__count {
+	font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
 	.vgtgmb-pin {

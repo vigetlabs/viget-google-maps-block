@@ -11,6 +11,7 @@ use Viget\GoogleMapsBlock\Geometry;
 use Viget\GoogleMapsBlock\Index;
 use Viget\GoogleMapsBlock\Location;
 use Viget\GoogleMapsBlock\Location_Data;
+use Viget\GoogleMapsBlock\Map;
 
 /**
  * Locations stored as posts, queried through the spatial index.
@@ -47,7 +48,7 @@ class Post_Type_Source implements Data_Source {
 		$rows  = $index->query(
 			[
 				'post_types' => $args['post_types'] ?? Location::post_types(),
-				'precision'  => [ Location::PRECISION_POINT ],
+				'precision'  => ( Map::features()['city_pins'] ?? false ) ? [ Location::PRECISION_POINT, Location::PRECISION_CITY ] : [ Location::PRECISION_POINT ],
 			]
 		);
 
@@ -64,13 +65,19 @@ class Post_Type_Source implements Data_Source {
 		$markers    = [];
 
 		foreach ( $ids as $id ) {
-			$row       = $rows[ $id ];
+			$row      = $rows[ $id ];
+			$is_point = Location::PRECISION_POINT === $row['precision_level'];
+			$position = $is_point
+				? [ (float) $row['lat'], (float) $row['lng'] ]
+				: Geometry::bounds_center( [ (float) $row['south'], (float) $row['west'], (float) $row['north'], (float) $row['east'] ] );
+
 			$markers[] = [
 				'id'    => $id,
 				'title' => html_entity_decode( get_the_title( $this->translate_id( $id, $row['post_type'] ) ), ENT_QUOTES, 'UTF-8' ),
-				'lat'   => round( (float) $row['lat'], 6 ),
-				'lng'   => round( (float) $row['lng'], 6 ),
+				'lat'   => round( $position[0], 6 ),
+				'lng'   => round( $position[1], 6 ),
 				'terms' => $terms[ $id ] ?? [],
+				'area'  => ! $is_point,
 			];
 		}
 

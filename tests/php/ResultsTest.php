@@ -101,13 +101,54 @@ class ResultsTest extends VGTGMB_TestCase {
 	}
 
 	/**
-	 * Markers only include pins.
+	 * Markers only include pins by default.
 	 */
 	public function test_markers(): void {
 		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
 
 		$this->assertCount( 2, $markers['markers'] );
 		$this->assertSame( -1, $markers['markers'][0][4] );
+	}
+
+	/**
+	 * With city pins on, a city-only location gets a marker at its city's center.
+	 */
+	public function test_city_pins(): void {
+		$this->set_settings( [ 'features' => [ 'city_pins' => true ] ] );
+
+		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
+
+		$this->assertCount( 3, $markers['markers'] );
+
+		$city = array_values( array_filter( $markers['markers'], fn( $row ) => $this->ids['area'] === $row[0] ) )[0];
+		$this->assertEqualsWithDelta( 41.1, $city[1], 0.0001 );
+		$this->assertEqualsWithDelta( -81.5, $city[2], 0.0001 );
+		$this->assertCount( 6, $city, 'One location has no member list.' );
+	}
+
+	/**
+	 * Locations in the same city share one marker, with members sorted by title.
+	 */
+	public function test_city_pins_share_a_marker(): void {
+		$this->set_settings( [ 'features' => [ 'city_pins' => true ] ] );
+		$this->nominatim_area( 41.0, -81.6, 41.2, -81.4 );
+		$second = $this->create_location(
+			[
+				'street' => 'PO Box 2',
+				'city'   => 'Akron',
+				'region' => 'OH',
+			],
+			'Akron Two'
+		);
+		$this->process_changes();
+
+		$markers = Map::get_markers( [ 'post_types' => [ 'vgtgmb_location' ] ] );
+
+		$this->assertCount( 3, $markers['markers'] );
+
+		$city = array_values( array_filter( $markers['markers'], static fn( $row ) => isset( $row[6] ) ) )[0];
+		$this->assertSame( [ $second, $this->ids['area'] ], array_column( $city[6], 0 ), 'Akron Two sorts before Area.' );
+		$this->assertSame( $second, $city[0] );
 	}
 
 	/**
