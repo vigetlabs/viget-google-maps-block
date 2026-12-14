@@ -390,10 +390,6 @@ class LocationMap {
 		this.markerData.forEach( ( item ) => {
 			const marker = new this.lib.AdvancedMarkerElement( {
 				position: { lat: item.lat, lng: item.lng },
-				title:
-					item.members.length > 1
-						? format( this.strings.cityMarker, item.members.length )
-						: format( this.strings.marker, item.title ),
 				content: this.createPin( item ),
 				gmpClickable: true,
 			} );
@@ -432,6 +428,17 @@ class LocationMap {
 		}
 
 		this.updateMarkers();
+	}
+
+	// Follows the filters, so a shared pin narrowed to one location reads as that location.
+	markerTitle( item ) {
+		const members = item.visibleMembers.length
+			? item.visibleMembers
+			: item.members;
+
+		return members.length > 1
+			? format( this.strings.cityMarker, members.length )
+			: format( this.strings.marker, members[ 0 ].title );
 	}
 
 	/**
@@ -541,6 +548,7 @@ class LocationMap {
 
 		this.markerData.forEach( ( item ) => {
 			item.visibleMembers = item.members.filter( matches );
+			this.markers.get( item.id ).title = this.markerTitle( item );
 
 			if ( item.visibleMembers.length ) {
 				visible.push( item );
