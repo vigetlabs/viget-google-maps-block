@@ -31,9 +31,17 @@ class FacetWP {
 	private ?array $marker_ids = null;
 
 	/**
+	 * The template's query args. FacetWP filters post IDs before it sets $renderer->query_args.
+	 *
+	 * @var array
+	 */
+	private array $query_args = [];
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
+		add_filter( 'facetwp_query_args', [ $this, 'capture_query_args' ], PHP_INT_MAX );
 		add_filter( 'facetwp_filtered_post_ids', [ $this, 'filter_post_ids' ], 20, 2 );
 		add_filter( 'facetwp_render_output', [ $this, 'render_output' ] );
 	}
@@ -69,6 +77,19 @@ class FacetWP {
 	}
 
 	/**
+	 * Keep the template's query args for filter_post_ids().
+	 *
+	 * @param array $query_args Query args.
+	 *
+	 * @return array
+	 */
+	public function capture_query_args( $query_args ) {
+		$this->query_args = (array) $query_args;
+
+		return $query_args;
+	}
+
+	/**
 	 * Apply the map area and ordering to a map query's filtered IDs.
 	 *
 	 * @param int[]  $post_ids Filtered post IDs.
@@ -77,7 +98,9 @@ class FacetWP {
 	 * @return int[]
 	 */
 	public function filter_post_ids( $post_ids, $renderer ) {
-		if ( empty( $renderer->query_args[ self::QUERY_VAR ] ) ) {
+		$query_args = $renderer->query_args ? (array) $renderer->query_args : $this->query_args;
+
+		if ( empty( $query_args[ self::QUERY_VAR ] ) ) {
 			return $post_ids;
 		}
 
@@ -92,7 +115,7 @@ class FacetWP {
 
 		$result = vgtgmb()->sources->get( 'post_type' )->get_results(
 			[
-				'post_types' => (array) ( $renderer->query_args['post_type'] ?? Location::post_types() ),
+				'post_types' => (array) ( $query_args['post_type'] ?? Location::post_types() ),
 				'post__in'   => $ids,
 				'bounds'     => $params['bounds'],
 				'origin'     => $params['origin'],
