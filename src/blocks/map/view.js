@@ -1546,6 +1546,29 @@ class LocationMap {
 			return;
 		}
 
+		let lastFacets = '';
+
+		// A changed search starts from the whole map, and the map fits its results once loaded.
+		document.addEventListener( 'facetwp-refresh', () => {
+			const FWP = window.FWP;
+			const facets = JSON.stringify( FWP?.facets || {} );
+			const changed = FWP?.loaded && facets !== lastFacets;
+
+			lastFacets = facets;
+
+			if ( this.mapRefresh || ! changed ) {
+				this.mapRefresh = false;
+				return;
+			}
+
+			this.state.bounds = null;
+			this.fitToFacets = true;
+
+			if ( FWP.extras?.[ this.config.facetwp.facet ] ) {
+				FWP.extras[ this.config.facetwp.facet ].bounds = '';
+			}
+		} );
+
 		document.addEventListener( 'facetwp-loaded', () => {
 			const settings =
 				window.FWP?.settings?.[ this.config.facetwp.facet ];
@@ -1557,7 +1580,18 @@ class LocationMap {
 
 			if ( this.map ) {
 				this.updateMarkers();
+
+				if ( this.fitToFacets && this.facetIds?.size ) {
+					this.fitIds( [ ...this.facetIds ] );
+				}
 			}
+
+			// Drops the old map area from the URL, so a reload doesn't bring it back.
+			if ( this.fitToFacets ) {
+				this.writeUrlState();
+			}
+
+			this.fitToFacets = false;
 
 			const pager = window.FWP?.settings?.pager || {};
 			const total = Number( pager.total_rows ?? settings?.total ) || 0;
@@ -1595,6 +1629,7 @@ class LocationMap {
 			search: this.state.text,
 		};
 		FWP.soft_refresh = true;
+		this.mapRefresh = true;
 		FWP.refresh();
 	}
 
