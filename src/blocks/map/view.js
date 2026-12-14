@@ -1350,12 +1350,14 @@ class LocationMap {
 			element.className = `vgtgmb-info__${ direction }`;
 			element.textContent = offset < 0 ? '‹' : '›';
 			element.setAttribute( 'aria-label', label );
-			element.addEventListener( 'click', () =>
+			element.addEventListener( 'click', () => {
+				content.classList.add( 'is-loading' );
+				content.setAttribute( 'aria-busy', 'true' );
 				this.select( target.id, {
 					returnFocus: this.returnFocus,
 					pagerButton: direction,
-				} )
-			);
+				} );
+			} );
 
 			if ( direction === pagerButton ) {
 				this.pagerFocus = element;
@@ -1379,6 +1381,18 @@ class LocationMap {
 			button( 'next', this.strings.nextMember, 1 )
 		);
 		content.append( nav );
+
+		if ( pagerButton ) {
+			content.classList.add( `is-from-${ pagerButton }` );
+		}
+
+		// Load the neighbors now, so paging is usually instant.
+		[ -1, 1 ].forEach( ( offset ) =>
+			this.getCardContent(
+				members[ ( index + offset + members.length ) % members.length ]
+					.id
+			)
+		);
 	}
 
 	// Pans just enough to show the open info window with some map around it.
