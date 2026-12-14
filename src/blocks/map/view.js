@@ -1529,7 +1529,10 @@ class LocationMap {
 			const settings =
 				window.FWP?.settings?.[ this.config.facetwp.facet ];
 
-			this.facetIds = settings?.ids ? new Set( settings.ids ) : null;
+			this.facetIds =
+				this.features.map_follows_facets && settings?.ids
+					? new Set( settings.ids )
+					: null;
 
 			if ( this.map ) {
 				this.updateMarkers();

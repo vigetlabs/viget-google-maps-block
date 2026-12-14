@@ -84,12 +84,13 @@ class Settings {
 	 */
 	public static function feature_choices(): array {
 		return [
-			'clustering'       => __( 'Cluster nearby markers', 'viget-google-maps-block' ),
-			'city_pins'        => __( 'Pin locations with only a city (one shared pin at the city’s center)', 'viget-google-maps-block' ),
-			'list_follows_map' => __( 'Results follow the map', 'viget-google-maps-block' ),
-			'url_state'        => __( 'Keep search and map position in the URL', 'viget-google-maps-block' ),
-			'autocomplete'     => __( 'Address autocomplete in the editor (needs the Places API on the browser key)', 'viget-google-maps-block' ),
-			'debug_log'        => __( 'Detailed log (errors are always logged)', 'viget-google-maps-block' ),
+			'clustering'         => __( 'Cluster nearby markers', 'viget-google-maps-block' ),
+			'city_pins'          => __( 'Pin locations with only a city (one shared pin at the city’s center)', 'viget-google-maps-block' ),
+			'list_follows_map'   => __( 'Results follow the map', 'viget-google-maps-block' ),
+			'map_follows_facets' => __( 'Map follows the FacetWP facets', 'viget-google-maps-block' ),
+			'url_state'          => __( 'Keep search and map position in the URL', 'viget-google-maps-block' ),
+			'autocomplete'       => __( 'Address autocomplete in the editor (needs the Places API on the browser key)', 'viget-google-maps-block' ),
+			'debug_log'          => __( 'Detailed log (errors are always logged)', 'viget-google-maps-block' ),
 		];
 	}
 
