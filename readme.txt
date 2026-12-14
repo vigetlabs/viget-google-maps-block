@@ -58,6 +58,10 @@ This plugin connects to:
 
 == Changelog ==
 
+= 1.2.1 =
+* Paging a shared pin's info window shows a spinner and slides in the next location. Its neighbors load ahead of time.
+* Fix: With FacetWP, a new search fits the map to its results.
+
 = 1.2.0 =
 * New setting: locations with only a city can share one pin at the city's center, and its info window pages through them.
 * New setting: Map follows the FacetWP facets.
