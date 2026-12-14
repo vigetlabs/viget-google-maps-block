@@ -58,6 +58,12 @@ This plugin connects to:
 
 == Changelog ==
 
+= 1.2.0 =
+* New setting: locations with only a city can share one pin at the city's center, and its info window pages through them.
+* New setting: Map follows the FacetWP facets.
+* Fix: With FacetWP, the map follows the facets and the results follow the map.
+* Fix: Marker and cluster clicks no longer log a console warning.
+
 = 1.1.1 =
 * Fix: The map refreshes the results once after it settles, not on every resize or idle.
 * Fix: Opening an info window no longer refreshes the results when the map pans to fit it, and leaves some map above it near the edge.
