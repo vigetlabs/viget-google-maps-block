@@ -1350,13 +1350,20 @@ class LocationMap {
 			element.className = `vgtgmb-info__${ direction }`;
 			element.textContent = offset < 0 ? '‹' : '›';
 			element.setAttribute( 'aria-label', label );
-			element.addEventListener( 'click', () => {
+			element.addEventListener( 'click', async () => {
 				content.classList.add( 'is-loading' );
 				content.setAttribute( 'aria-busy', 'true' );
-				this.select( target.id, {
+				await this.select( target.id, {
 					returnFocus: this.returnFocus,
 					pagerButton: direction,
 				} );
+
+				// A failed load keeps this card open, so it stops loading.
+				if ( content.isConnected && this.selectedId === target.id ) {
+					this.selectedId = id;
+					content.classList.remove( 'is-loading' );
+					content.removeAttribute( 'aria-busy' );
+				}
 			} );
 
 			if ( direction === pagerButton ) {
