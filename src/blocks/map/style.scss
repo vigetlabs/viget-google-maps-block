@@ -320,9 +320,59 @@
 	font-variant-numeric: tabular-nums;
 }
 
+.vgtgmb-info.is-loading .vgtgmb-info__pager::after {
+	content: "";
+	width: 1rem;
+	height: 1rem;
+	border: 2px solid currentcolor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: vgtgmb-spin 0.7s linear infinite;
+}
+
+.vgtgmb-info.is-loading > :not(.vgtgmb-info__pager) {
+	opacity: 0.4;
+	transition: opacity 0.15s;
+}
+
+.vgtgmb-info.is-from-next > :not(.vgtgmb-info__pager) {
+	animation: vgtgmb-slide-next 0.2s ease-out;
+}
+
+.vgtgmb-info.is-from-previous > :not(.vgtgmb-info__pager) {
+	animation: vgtgmb-slide-previous 0.2s ease-out;
+}
+
+@keyframes vgtgmb-spin {
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes vgtgmb-slide-next {
+
+	from {
+		opacity: 0;
+		transform: translateX(1.5rem);
+	}
+}
+
+@keyframes vgtgmb-slide-previous {
+
+	from {
+		opacity: 0;
+		transform: translateX(-1.5rem);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 
 	.vgtgmb-pin {
 		transition: none;
+	}
+
+	.vgtgmb-info > * {
+		animation: none !important;
 	}
 }
